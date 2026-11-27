@@ -309,24 +309,67 @@ body.rotated .dh{visibility:hidden}
 .lg-refract .cta{background:color-mix(in srgb,var(--acc) 82%,transparent)!important}
 @media(prefers-reduced-transparency:reduce){.tabs,.rest,.toast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--cell2)!important}.tabs::before,.rest::before,.toast::before,.cta::before,.round::before,.seg .knob::before,.tabs .lens::before{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:0s!important;animation:none!important}}
-/* Big3 card */
-.b3{margin:0 20px;border-radius:18px;padding:18px 20px;aspect-ratio:1.586/1;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden;
- box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),0 12px 28px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.1)}
-.b3top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;letter-spacing:.04em;opacity:.9}
-.b3tier{font-size:15px;letter-spacing:.08em}
-.b3tot{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em}.b3tot small{font-size:17px;font-weight:600;margin-left:4px;opacity:.8}
-.b3row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.b3row div{display:flex;flex-direction:column;gap:2px}.b3n{font-size:12px;opacity:.8}.b3row b{font-size:20px;font-weight:600}
-.b3c{font-style:normal;font-size:11px;font-weight:600;align-self:flex-start;padding:2px 8px;border-radius:999px;margin-top:2px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
-.b3next{font-size:13px;opacity:.9}
+/* Big3 card: a metal card that tilts toward the finger */
+.b3wrap{margin:0 20px;perspective:900px;touch-action:pan-y}
+.b3{--rx:0deg;--ry:0deg;--mx:30%;--my:20%;position:relative;overflow:hidden;border-radius:18px;padding:18px 20px 16px;aspect-ratio:1.586/1;display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+ transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .6s cubic-bezier(.2,1.2,.3,1);
+ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),inset 0 1px 0 rgba(255,255,255,.18),0 18px 36px rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.12)}
+.b3.tilt{transition:transform .08s linear}
+.b3>*{position:relative;z-index:1}
+.b3 .b3brush{position:absolute;inset:0;z-index:0;opacity:.28;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 5px);mix-blend-mode:overlay}
+.b3 .b3shine{position:absolute;inset:-40%;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.38),rgba(255,255,255,.08) 22%,transparent 42%);mix-blend-mode:soft-light;transition:background-position .3s}
+.b3top{display:flex;justify-content:space-between;align-items:center}
+.b3brand{font-size:13px;font-weight:700;letter-spacing:.32em}
+.b3tier{font-size:12px;font-weight:700;letter-spacing:.24em;opacity:.85}
+.b3mid{display:flex;align-items:center;gap:16px}
+.b3chip{width:42px;height:32px;border-radius:7px;flex:none;background:linear-gradient(135deg,#d9b25a,#f6e2a0 45%,#b8903c);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25);
+ background-image:linear-gradient(90deg,transparent 30%,rgba(0,0,0,.18) 30% 32%,transparent 32% 68%,rgba(0,0,0,.18) 68% 70%,transparent 70%),linear-gradient(0deg,transparent 48%,rgba(0,0,0,.18) 48% 52%,transparent 52%),linear-gradient(135deg,#d9b25a,#f6e2a0 45%,#b8903c)}
+.b3lab{font-size:10px;font-weight:600;letter-spacing:.2em;opacity:.75}
+.b3tot{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.01em}.b3tot small{font-size:15px;font-weight:600;margin-left:4px;opacity:.75}
+.b3lifts{display:flex;gap:16px;font-size:12px;letter-spacing:.06em;opacity:.85}.b3lifts b{font-size:14px;font-weight:600;letter-spacing:0}
+.b3bot{display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;letter-spacing:.16em;font-weight:600}
+.b3name{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.b3no{opacity:.75;letter-spacing:.08em}
 .t-none{background:light-dark(#e9e9ee,#2c2c2e);color:var(--ink)}
-.t-bronze{background:linear-gradient(135deg,#7a4a2c,#b77a4e 55%,#8c5634);color:#fff}
-.t-silver{background:linear-gradient(135deg,#9aa0a6,#e3e6e9 55%,#a9afb5);color:#1c1c1e}
-.t-gold{background:linear-gradient(135deg,#9c7a23,#e8cc72 55%,#b08a2e);color:#2a1f05}
-.t-plat{background:linear-gradient(135deg,#7f97a1,#e4eef2 55%,#93abb5);color:#14232a}
-.t-dia{background:linear-gradient(135deg,#2d5bc4,#8fd0ff 55%,#3d74de);color:#fff}
-.t-black{background:linear-gradient(135deg,#0b0b0c,#36363a 55%,#121214);color:#f2f2f2}
-.b3 .b3c.t-none{background:rgba(127,127,127,.18);color:inherit}
+.t-bronze{background:linear-gradient(125deg,#5e3620,#a8693f 40%,#d39566 52%,#8a5130 70%,#5a331d);color:#fff8f0}
+.t-silver{background:linear-gradient(125deg,#868c93,#d7dbe0 40%,#f6f7f8 52%,#b3b9bf 70%,#7d838a);color:#1c1c1e}
+.t-gold{background:linear-gradient(125deg,#7e5d14,#c9a443 40%,#f3dc8c 52%,#b48a2c 70%,#6f5010);color:#2a1d00}
+.t-plat{background:linear-gradient(125deg,#5d717b,#b9cbd3 40%,#eef5f8 52%,#9fb3bc 70%,#56707b);color:#102028}
+.t-dia{background:linear-gradient(125deg,#1b2f6b,#3b6fd8 38%,#9ad6ff 50%,#c6a7ff 58%,#3b5fd0 72%,#16245a);color:#fff}
+.t-black{background:linear-gradient(125deg,#050506,#1c1c1f 45%,#2e2e33 52%,#141416 70%,#050506);color:#e9e9ec}
+.t-black .b3brand,.t-black .b3tier{background:linear-gradient(90deg,#9a9aa0,#f4f4f6,#8c8c92);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t-black .b3chip{filter:grayscale(1) brightness(.9)}
+.t-dia .b3shine{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.45),rgba(160,220,255,.15) 25%,transparent 45%)}
+.b3sub{margin:12px 20px 0;font-size:13px;color:var(--ink2)}.b3sub b{color:var(--ink)}
+.b3each{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px!important;padding:12px 16px}
+.b3each div{display:flex;flex-direction:column;gap:2px}.b3n{font-size:12px;color:var(--ink2)}.b3each b{font-size:17px;font-weight:600}
+.b3c{font-style:normal;font-size:11px;font-weight:600;align-self:flex-start;padding:2px 8px;border-radius:999px;margin-top:4px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
+.b3c.t-none{background:var(--fill);color:var(--ink2);box-shadow:none}
+/* card case */
+.case{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 20px}
+.mini{aspect-ratio:1.586/1;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.14)}
+.mini b{font-size:10px;letter-spacing:.16em}.mini small{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums}
+.mini{color:#fff}.mini.t-silver,.mini.t-gold,.mini.t-plat{color:#1c1c1e}.mini small{opacity:.75;color:inherit}
+.mini.lock{background:transparent;box-shadow:inset 0 0 0 1px var(--sep);color:var(--ink3)}
+/* delivery ceremony */
+.award{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;color:#fff;pointer-events:auto}
+.awbg{position:absolute;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;transition:opacity .4s}
+.award>*:not(.awbg){position:relative}
+.awt{margin:0;font-size:22px;font-weight:700;opacity:0;transform:translateY(8px);transition:opacity .5s .9s,transform .5s .9s}
+.aws{margin:0;font-size:15px;color:rgba(255,255,255,.72);opacity:0;transition:opacity .5s 1.2s}
+.awok{min-height:50px;padding:0 36px;border-radius:999px;background:#fff;color:#000;font-size:17px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .4s 1.4s,transform .4s 1.4s}
+.awstage{width:100%;max-width:340px;perspective:1100px}
+.awcard{position:relative;transform-style:preserve-3d;transform:translateY(140%) rotateY(180deg) rotateZ(-8deg);transition:transform 1.3s cubic-bezier(.2,.9,.25,1.05)}
+.awback,.awfront{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.awback{position:absolute;inset:0;border-radius:18px;transform:rotateY(180deg);display:grid;place-items:center;box-shadow:0 18px 36px rgba(0,0,0,.4)}
+.awback span{font-size:15px;font-weight:700;letter-spacing:.4em;opacity:.8}
+.awfront .b3.b3big{margin:0}
+.award.in .awbg{opacity:1}.award.in .awcard{transform:none}.award.in .awt,.award.in .awok{opacity:1;transform:none}.award.in .aws{opacity:1}
+.award:not(.fresh) .awcard{transition-duration:.6s}.award:not(.fresh) .awt,.award:not(.fresh) .aws,.award:not(.fresh) .awok{transition-delay:.2s}
+.award.fresh.in .awfront .b3::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:sweep 1.1s 1.15s ease-out forwards}
+@keyframes sweep{to{transform:translateX(120%)}}
+.award.out{opacity:0;transition:opacity .35s}
+@media(prefers-reduced-motion:reduce){.awcard{transition:none!important;transform:none}.award.fresh.in .awfront .b3::after{display:none}}
 /* calendar */
 .cal{padding:12px 12px 14px}
 .calh{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
@@ -719,7 +762,7 @@ function logSet(){
  if(prevBest>0&&e1rm(s)>prevBest)s.pr=1;
  const b3=B3.find(b=>b[0]===s.e),t0=b3?tierOf(maxW(s.e),b3[2]):-1;
  db.sets.push(s);save();cur.base=s.w;cur.hasPrev=1;startRest();renderLogger();refreshHeat();
- if(b3){const t1=tierOf(maxW(s.e),b3[2]);if(t1>t0)toast(`${esc(b3[1])}が <b>${TIERS[t1]}</b> になりました`)}
+ if(b3){const t1=tierOf(maxW(s.e),b3[2]);if(t1>t0)toast(`${esc(b3[1])}が <b>${TIERS[t1]}</b> になりました`);checkCards()}
 }
 /* one-tap log from the menu circle, with undo */
 let toastT;
@@ -729,7 +772,7 @@ function removeSets(ids,label){const gone=db.sets.filter(x=>ids.includes(x.id));
 function quickLog(id){
  const ex=exById(id),p=prefill(ex);const prevBest=Math.max(0,...db.sets.filter(s=>s.e===id).map(e1rm));
  const s={id:uid(),e:id,w:p.w,r:p.r,t:Date.now()};if(curSplit().days.length&&planOf(dayPick).includes(id))s.d=dayPick;if(prevBest>0&&e1rm(s)>prevBest)s.pr=1;
- db.sets.push(s);save();startRest();renderToday();
+ db.sets.push(s);save();startRest();renderToday();if(B3.some(b=>b[0]===id))checkCards();
  toast(`${esc(ex.name)}　<b class="num">${esc(setShort(s))}</b> を記録`,()=>{db.sets=db.sets.filter(x=>x.id!==s.id);save();restEnd=0;restUI();renderToday()});
 }
 /* swipe left to delete (iOS list pattern): partial swipe reveals the button, a long swipe deletes */
@@ -805,9 +848,39 @@ const TIERS=['ブロンズ','シルバー','ゴールド','プラチナ','ダイ
 const B3=[['sq','スクワット',[65,100,130,165,200,230]],['bp','ベンチプレス',[55,80,110,135,160,190]],['dl','デッドリフト',[80,120,160,200,240,280]]],B3T=[200,300,400,500,600,700];
 const tierOf=(v,th)=>{let i=-1;th.forEach((t,j)=>{if(v>=t)i=j});return i};
 const maxW=(id,sets=db.sets)=>sets.reduce((a,x)=>x.e===id&&x.w>a?x.w:a,0);
-function big3HTML(){const ws=B3.map(([id])=>maxW(id));const all=ws.every(w=>w>0);const tot=ws.reduce((a,b)=>a+b,0);const ti=all?tierOf(tot,B3T):-1;
- const next=all?(ti<5?`あと <b class="num">${fmtW(B3T[ti+1]-tot)} kg</b> で${TIERS[ti+1]}`:'最上位の称号です'):`${B3.filter((b,i)=>!ws[i]).map(b=>b[1]).join('・')}を記録すると合計の称号がつきます`;
- return `<h2 class="sec first">Big3</h2><div class="b3 t-${ti<0?'none':TCLS[ti]}"><div class="b3top"><span class="b3lab">BIG3 合計</span><span class="b3tier">${ti<0?'称号なし':TIERS[ti]}</span></div><div class="b3tot num">${fmtW(tot)}<small>kg</small></div><div class="b3row">${B3.map(([id,nm,th],i)=>{const t=tierOf(ws[i],th);return `<div><span class="b3n">${nm}</span><b class="num">${ws[i]?fmtW(ws[i]):'—'}</b><i class="b3c t-${t<0?'none':TCLS[t]}">${t<0?'—':TIERS[t]}</i></div>`}).join('')}</div><div class="b3next">${next}</div></div><p class="foot">称号は各種目で実際に挙げた最高重量で決まります。合計の区切りは 200・300・400・500・600・700 kg です。</p>`}
+const TEN=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','BLACK'];
+function big3Of(sets){const ws=B3.map(([id])=>maxW(id,sets));const all=ws.every(w=>w>0);const tot=ws.reduce((a,b)=>a+b,0);return {ws,all,tot,ti:all?tierOf(tot,B3T):-1}}
+const realSets=()=>db.sets.filter(x=>!x.s);
+const cardDate=ti=>{const c=(db.cards||[]).find(c=>c.t===ti);if(!c)return '';const d=new Date(c.at);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`};
+/* the card face: used in History, in the delivery ceremony and in the card case */
+function cardFace(ti,tot,ws,big){const nm=(db.settings.name||'KINTORE MEMBER').toUpperCase();const no=String(Math.max(1,ti+1)).padStart(4,'0');
+ return `<div class="b3 t-${ti<0?'none':TCLS[ti]}${big?' b3big':''}"><i class="b3brush"></i><i class="b3shine"></i>
+ <div class="b3top"><span class="b3brand">KINTORE</span><span class="b3tier">${ti<0?'NO RANK':TEN[ti]}</span></div>
+ <div class="b3mid"><i class="b3chip"></i><div><div class="b3lab">BIG3 TOTAL</div><div class="b3tot num">${fmtW(tot)}<small>kg</small></div></div></div>
+ <div class="b3lifts num">${B3.map(([id],i)=>`<span>${['SQ','BP','DL'][i]} <b>${ws[i]?fmtW(ws[i]):'—'}</b></span>`).join('')}</div>
+ <div class="b3bot"><span class="b3name">${esc(nm)}</span><span class="b3no num">${ti<0?'':(cardDate(ti)?'SINCE '+cardDate(ti):'No. '+no)}</span></div></div>`}
+function big3HTML(){const {ws,all,tot,ti}=big3Of(db.sets);
+ const next=all?(ti<5?`あと <b class="num">${fmtW(B3T[ti+1]-tot)} kg</b> で${TIERS[ti+1]}カード`:'最上位のカードです'):`${B3.filter((b,i)=>!ws[i]).map(b=>b[1]).join('・')}を記録するとカードが届きます`;
+ const got=new Set((db.cards||[]).map(c=>c.t));
+ return `<h2 class="sec first">Big3</h2><div class="b3wrap" id="b3card">${cardFace(ti,tot,ws)}</div>
+ <div class="b3sub"><span>${next}</span></div>
+ <div class="group b3each">${B3.map(([id,nm,th],i)=>{const t=tierOf(ws[i],th);return `<div><span class="b3n">${nm}</span><b class="num">${ws[i]?fmtW(ws[i])+' kg':'—'}</b><i class="b3c t-${t<0?'none':TCLS[t]}">${t<0?'—':TIERS[t]}</i></div>`}).join('')}</div>
+ <h2 class="sec">カード入れ</h2><div class="case">${TIERS.map((n,i)=>got.has(i)?`<button class="mini t-${TCLS[i]}" data-card="${i}" aria-label="${n}カードを見る"><b>${TEN[i]}</b><small>${B3T[i]}</small></button>`:`<span class="mini lock"><b>${TEN[i]}</b><small>${B3T[i]} kg</small></span>`).join('')}</div>
+ <p class="foot">称号は各種目で実際に挙げた最高重量で決まります。合計が ${B3T.join('・')} kg を超えるたびに新しいカードが届きます。カードは指でなぞると傾きます。</p>`}
+/* delivery: when the real Big3 total crosses a line, a new card arrives (one ceremony for the highest new card) */
+function checkCards(quiet){const {ti}=big3Of(realSets());db.cards=db.cards||[];const top=db.cards.reduce((a,c)=>Math.max(a,c.t),-1);if(ti<=top)return;
+ for(let t=top+1;t<=ti;t++)db.cards.push({t,at:Date.now()});save();if(!quiet)setTimeout(()=>showCard(ti,true),450)}
+function showCard(ti,fresh){const {ws,tot}=big3Of(realSets());const ov=document.createElement('div');ov.className='award'+(fresh?' fresh':'');
+ ov.innerHTML=`<div class="awbg"></div><p class="awt">${fresh?`${TIERS[ti]}カードが届きました`:`${TIERS[ti]}カード`}</p><div class="awstage"><div class="awcard"><div class="awback t-${TCLS[ti]}"><span>KINTORE</span></div><div class="awfront">${cardFace(ti,fresh?tot:B3T[ti],fresh?ws:[0,0,0],1)}</div></div></div><p class="aws">${fresh?`BIG3 合計 ${B3T[ti]} kg を超えました`:`${cardDate(ti)} に受け取り · 合計 ${B3T[ti]} kg`}</p><button class="awok">${fresh?'受け取る':'閉じる'}</button>`;
+ phone.appendChild(ov);if(fresh&&navigator.vibrate)navigator.vibrate([12,60,24]);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));
+ ov.addEventListener('click',e=>{if(!e.target.closest('.awok'))return;ov.classList.add('out');setTimeout(()=>ov.remove(),420);if(fresh&&$('#hist'))renderHist()});
+ tilt(ov.querySelector('.awfront .b3'),ov.querySelector('.awstage'))}
+/* tilt by finger or mouse: the card turns toward the pointer and the light moves across it */
+function tilt(card,area){if(!card)return;area=area||card;
+ const mv=e=>{const r=area.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.setProperty('--ry',(x*16).toFixed(2)+'deg');card.style.setProperty('--rx',(-y*12).toFixed(2)+'deg');card.style.setProperty('--mx',((x+.5)*100).toFixed(1)+'%');card.style.setProperty('--my',((y+.5)*100).toFixed(1)+'%');card.classList.add('tilt')};
+ const lv=()=>{card.classList.remove('tilt');card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')};
+ area.addEventListener('pointermove',mv);area.addEventListener('pointerleave',lv);area.addEventListener('pointerup',lv);area.addEventListener('pointercancel',lv)}
 let calM=null;
 function calHTML(byDay){const now=new Date();const cur0=`${now.getFullYear()}-${pad(now.getMonth()+1)}`;const [y,m]=(calM||cur0).split('-').map(Number);
  const off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),tk=today();let cells='',cnt=0;
@@ -824,9 +897,11 @@ function renderHist(){
  $('#hist').innerHTML=big3HTML()+calHTML(byDay)+`<h2 class="sec">今週</h2><div class="group" style="display:flex">${stat(new Set(wk.map(s=>dayKey(s.t))).size+'日','トレーニング')}${stat(wk.length,'セット')}${stat(vol>=1000?(vol/1000).toFixed(1)+'t':Math.round(vol)+'kg','総挙上量')}</div>${muscleWeek(wk)}`+
  (days.length?days.map(k=>{const ss=byDay[k].sort((a,b)=>a.t-b.t);const ids=[...new Set(ss.map(s=>s.e))];const gs=[...new Set(ids.map(i=>exById(i).g))].filter(Boolean);
   return `<h2 class="sec" id="d-${k}">${esc(fmtDay(k))}　<span style="color:var(--ink3)">${gs.map(g=>GROUPS[g]).join('・')}</span></h2><div class="group">${ids.map(id=>{const xs=ss.filter(s=>s.e===id);const top=xs.reduce((a,b)=>e1rm(b)>e1rm(a)?b:a);const key=k+'|'+id,op=histOpen.has(key);return `<div class="sw"><button class="swdel" data-delday="${esc(xs.map(x=>x.id).join(','))}" data-lab="${esc(exById(id).name+' '+fmtDay(k))}">${xs.length>1?'全て削除':'削除'}</button><div class="row hx${op?' on':''}" data-hx="${esc(key)}" role="button" aria-expanded="${op}"><span class="main"><span>${esc(exById(id).name)}</span><span class="sub num">${xs.map(setShort).map(esc).join('　')}</span></span><span class="val num">${xs.length}セット</span>${CHEV}</div></div>${op?xs.map((x,i)=>`<div class="sw hset"><button class="swdel" data-delx="${esc(x.id)}">削除</button><div class="row"><span class="setn num">${i+1}</span><span class="main num">${esc(setTxt(x))}${x.pr?'<b class="pr">自己ベスト</b>':''}</span></div></div>`).join(''):''}`}).join('')}</div>`}).join('')+'<p class="foot">種目をタップするとセットごとに並び、1セットずつ削除できます。種目ごと消すときは種目を左にスワイプします。</p>':'<div class="empty" style="margin-top:16px"><b>履歴はまだありません</b>記録したセットが日付ごとにここへ並びます。</div>');
+ tilt($('#b3card .b3'),$('#b3card'));
 }
 $('#hist').addEventListener('click',e=>{
  const cn=e.target.closest('[data-cal]');if(cn){const now=new Date();const [y,m]=(calM||`${now.getFullYear()}-${pad(now.getMonth()+1)}`).split('-').map(Number);const d=new Date(y,m-1+ +cn.dataset.cal,1);calM=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;renderHist();return}
+ const mc=e.target.closest('[data-card]');if(mc){showCard(+mc.dataset.card,false);return}
  const cd=e.target.closest('[data-calday]');if(cd){const h=document.getElementById('d-'+cd.dataset.calday);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}return}
  const b=e.target.closest('[data-delday]');if(b){removeSets(b.dataset.delday.split(','),b.dataset.lab);return}
  const x=e.target.closest('[data-delx]');if(x){const st=db.sets.find(s=>s.id===x.dataset.delx);if(st)removeSets([st.id],setTxt(st));return}
@@ -839,6 +914,7 @@ function renderSettings(){
  const s=db.settings;
  const sp=db.settings.split;
  $('#settings').innerHTML=`<h2 class="sec first">分割法</h2><div class="group">${Object.entries(SPLITS).map(([k,v])=>`<button class="row" data-split="${k}"><span class="main"><span>${esc(v.long)}</span><span class="sub">${v.days.length>1?esc(v.days.map(d=>d[1]).join(' → ')):v.days.length?'毎回同じメニュー':'その日に部位を選ぶ'}</span></span>${k===sp?'<svg class="tick" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.5l4 4L14 2"/></svg>':''}</button>`).join('')}</div><p class="foot">今日のメニューは前回の続きの日が自動で選ばれます。</p>
+ <h2 class="sec">Big3 カード</h2><div class="group"><label class="row cust" style="margin:0;border:0;padding:12px 16px"><span class="main">カードの名前</span><input id="c-name" maxlength="18" enterkeyhint="done" placeholder="KINTORE MEMBER" value="${esc(db.settings.name||'')}" style="width:150px;text-align:right" aria-label="カードに入れる名前 (英字)"></label></div>
  <h2 class="sec">使い方</h2><div class="group"><button class="row" id="tour-again"><span class="main">使い方をもう一度見る</span>${CHEV}</button></div>
  <h2 class="sec">回復の目安</h2><div class="group"><button class="row" id="recov"><span class="main"><span>部位ごとの回復時間</span><span class="sub">鍛えた部位の色が消えるまでの時間</span></span>${CHEV}</button></div>
  <h2 class="sec">余力の記録</h2><div class="group" style="padding:8px">${seg('rir',[[1,'記録する'],[0,'記録しない']],s.rir)}</div><p class="foot">セットごとに「あと何回できたか」を残せます。押さなくても記録できます。</p>
@@ -851,6 +927,7 @@ function renderSettings(){
 function mmss(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
 $('#settings').addEventListener('change',e=>{const v=e.target.value.trim().replace('：',':').replace(',','.');
  if(e.target.id==='c-rest'){let t=null;if(!v)t=0;else if(v.includes(':')){const[m,x]=v.split(':');t=(+m||0)*60+(+x||0)}else if(!isNaN(+v))t=+v;if(t==null||t<0||t>3600){renderSettings();return}db.settings.rest=Math.round(t);save();renderSettings();return}
+ if(e.target.id==='c-name'){db.settings.name=e.target.value.trim().slice(0,18);save();return}
  if(e.target.id==='c-step'){const t=parseFloat(v);if(isNaN(t)||t<=0||t>50){renderSettings();return}db.settings.step=+t.toFixed(2);save();renderSettings()}});
 $('#settings').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.cust input'))e.target.blur()});
 $('#settings').addEventListener('click',e=>{
@@ -955,6 +1032,7 @@ function setupRefract(){const ua=navigator.userAgent;if(!/Chrome\//.test(ua)||/E
 /* refraction now lives in glass.js */
 document.body.classList.toggle('rotated',!!db.settings.rotated);
 function renderAll(){renderToday();renderHist();renderSettings();restUI()}
+if(!db.cards){db.cards=[];checkCards(true)}
 renderAll();theme();setSideUI();
 /* first-run tour: three short coach marks pointing at the real controls. Shown once, replayable from settings */
 const TOUR=[
