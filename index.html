@@ -262,9 +262,9 @@ body.rotated .dh{visibility:hidden}
  box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.05),rgba(255,255,255,.14)),0 2px 10px rgba(0,0,0,.08);
  transition:transform .42s cubic-bezier(.3,1.35,.4,1),scale .25s var(--ease)}
 .seg .knob{transition:transform .42s cubic-bezier(.3,1.35,.4,1),scale .25s var(--ease)!important}
-.lift .knob,.lift .lens{transition:scale .25s var(--ease),background .2s!important;scale:1.14 1.22;background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.08))!important;box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.25)),inset 0 0 12px light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08)),0 6px 18px rgba(0,0,0,.12)!important}
+.lift .knob,.lift .lens{background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.08))!important;box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.25)),inset 0 0 12px light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08)),0 6px 18px rgba(0,0,0,.12)!important}
 .seg button{z-index:1}
-.lift .lens{scale:1.08 1.16}
+
 .seg,.tabs{touch-action:pan-y}
 /* press light: a soft glow where the finger is */
 .tabs::after,.seg::after,.rest::after,.toast::after,.cta::after,.round::after,.quick button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -339,6 +339,18 @@ body.rotated .dh{visibility:hidden}
 .cd.now{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc);font-weight:600}.cd.on.now{box-shadow:inset 0 0 0 2px light-dark(#fff,#1c1c1e),0 0 0 1.5px var(--acc);color:#fff}
 h2.sec{scroll-margin-top:12px}
 h2.flash{animation:fl 1.2s var(--ease)}@keyframes fl{0%,40%{color:var(--acc)}}
+/* first-run tour */
+.tour{position:absolute;inset:0;z-index:60;opacity:0;transition:opacity .25s var(--ease)}.tour.in{opacity:1}.tour.out{opacity:0}
+.thole{position:absolute;box-shadow:0 0 0 2000px rgba(0,0,0,.55);transition:all .45s cubic-bezier(.3,1.2,.4,1);pointer-events:auto;cursor:pointer}
+.thand{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);pointer-events:none;transition:left .45s var(--ease),top .45s var(--ease);animation:tap 1.6s ease-in-out infinite}
+@keyframes tap{0%,100%{transform:scale(1);opacity:.9}45%{transform:scale(.72);opacity:1}60%{transform:scale(1.25);opacity:.4}}
+.tcard{position:absolute;left:20px;right:20px;padding:16px 16px 12px;border-radius:20px;color:var(--ink);transition:top .45s cubic-bezier(.3,1.2,.4,1);
+ background:light-dark(rgba(255,255,255,.86),rgba(44,44,48,.86));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--thick),0 12px 30px rgba(0,0,0,.25)}
+.tt{display:block;font-size:17px;font-weight:600;margin-bottom:4px}.td{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.tbtn{display:flex;align-items:center;justify-content:space-between}
+.tskip{color:var(--ink2);font-size:15px;min-height:44px;padding:0 4px}.tnext{color:#fff;background:var(--acc);font-size:15px;font-weight:600;min-height:40px;padding:0 18px;border-radius:999px}
+.tdots{display:flex;gap:6px}.tdots i{width:6px;height:6px;border-radius:50%;background:var(--ink3)}.tdots i.on{background:var(--acc)}
+@media(prefers-reduced-motion:reduce){.thand{animation:none}}
 </style>
 </head>
 <body>
@@ -827,6 +839,7 @@ function renderSettings(){
  const s=db.settings;
  const sp=db.settings.split;
  $('#settings').innerHTML=`<h2 class="sec first">分割法</h2><div class="group">${Object.entries(SPLITS).map(([k,v])=>`<button class="row" data-split="${k}"><span class="main"><span>${esc(v.long)}</span><span class="sub">${v.days.length>1?esc(v.days.map(d=>d[1]).join(' → ')):v.days.length?'毎回同じメニュー':'その日に部位を選ぶ'}</span></span>${k===sp?'<svg class="tick" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.5l4 4L14 2"/></svg>':''}</button>`).join('')}</div><p class="foot">今日のメニューは前回の続きの日が自動で選ばれます。</p>
+ <h2 class="sec">使い方</h2><div class="group"><button class="row" id="tour-again"><span class="main">使い方をもう一度見る</span>${CHEV}</button></div>
  <h2 class="sec">回復の目安</h2><div class="group"><button class="row" id="recov"><span class="main"><span>部位ごとの回復時間</span><span class="sub">鍛えた部位の色が消えるまでの時間</span></span>${CHEV}</button></div>
  <h2 class="sec">余力の記録</h2><div class="group" style="padding:8px">${seg('rir',[[1,'記録する'],[0,'記録しない']],s.rir)}</div><p class="foot">セットごとに「あと何回できたか」を残せます。押さなくても記録できます。</p>
  <h2 class="sec">外観</h2><div class="group" style="padding:8px">${seg('look',[['auto','自動'],['light','ライト'],['dark','ダーク']],s.look)}</div>
@@ -843,6 +856,7 @@ $('#settings').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.match
 $('#settings').addEventListener('click',e=>{
  const spl=e.target.closest('[data-split]');if(spl){db.settings.split=spl.dataset.split;dayPick=null;editing=false;save();renderAll();return}
  if(e.target.closest('#recov')){openRecov();return}
+ if(e.target.closest('#tour-again')){document.querySelector('[data-tab="today"]').click();setTimeout(tour,250);return}
  const b=e.target.closest('[data-set] button');if(b){const k=b.closest('[data-set]').dataset.set;db.settings[k]=k==='look'?b.dataset.v:+b.dataset.v;save();renderSettings();theme();return}
  if(e.target.closest('#bk-copy')){const m=$('#bk-msg');navigator.clipboard.writeText(JSON.stringify(db)).then(()=>{m.textContent='コピーしました'},()=>{m.textContent='コピーできませんでした'});return}
  if(e.target.closest('#bk-load')){const i=$('#bk-in');let d=null;try{d=JSON.parse(i.value)}catch{}if(!d||!Array.isArray(d.sets)||!d.settings){i.value='';i.placeholder='読み取れませんでした';return}
@@ -870,29 +884,62 @@ $('#listlink').addEventListener('click',()=>openList(0));
 /* ---------- glass: lens drag, press light, refraction ---------- */
 function placeLens(){const t=$('.tabs'),bs=[...t.querySelectorAll('button')],i=bs.findIndex(b=>b.getAttribute('aria-selected')==='true');t.querySelector('.lens').style.transform=`translateX(${i*100}%)`}
 placeLens();
+/* lens drag with a spring: the glass follows the finger through a spring (no step-by-step jumps),
+   stretches with speed, lifts while held, and on release snaps with a little bounce. One rAF loop owns transform and scale. */
 {
- let g=null,swallow=false;
+ let g=null,swallow=false,raf=0;
  const knobOf=c=>c.querySelector(':scope>.knob,:scope>.lens');
+ const low=matchMedia('(prefers-reduced-motion: reduce)');
  document.addEventListener('pointerdown',e=>{
   const lit=e.target.closest('.tabs,.seg,.rest,.toast,.cta,.round,.quick button');
   if(lit){const r=lit.getBoundingClientRect();lit.style.setProperty('--gx',(e.clientX-r.left)+'px');lit.style.setProperty('--gy',(e.clientY-r.top)+'px');lit.classList.add('lit');
    const off=()=>{lit.classList.remove('lit');removeEventListener('pointerup',off);removeEventListener('pointercancel',off)};addEventListener('pointerup',off);addEventListener('pointercancel',off)}
+  if(g)return;
   const c=e.target.closest('.seg,.tabs');if(!c)return;const k=knobOf(c);if(!k)return;
   const bs=[...c.querySelectorAll(':scope>button')];const i0=bs.findIndex(b=>b.getAttribute('aria-selected')==='true'||b.getAttribute('aria-pressed')==='true');if(i0<0)return;
-  const w=bs[0].getBoundingClientRect().width;
-  g={c,k,bs,i0,w,x0:e.clientX,id:e.pointerId,moved:false};
+  const w=bs[0].getBoundingClientRect().width,sc=w/(bs[0].offsetWidth||w)||1; // screen px per layout px (the page may be scaled)
+  g={c,k,bs,i0,w,sc,x0:e.clientX,id:e.pointerId,moved:false,on:true,x:i0*w,v:0,tx:i0*w,lift:0,lv:0,st:0,sv:0,lastX:e.clientX,lastT:performance.now(),pv:0,tgt:-1};
  },true);
- document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x0;
-  if(!g.moved){if(Math.abs(dx)<6)return;g.moved=true;g.c.classList.add('lift');try{g.c.setPointerCapture(e.pointerId)}catch{}}
-  const max=(g.bs.length-1)*g.w;let x=g.i0*g.w+dx;if(x<0)x=x/3;if(x>max)x=max+(x-max)/3; // rubber band past the ends
-  g.k.style.transition='scale .25s';g.k.style.transform=`translateX(${x}px)`;
+ function frame(t){raf=0;if(!g)return;const s=g;const dt=Math.min(.05,(t-(s.t||t))/1000)||.016;s.t=t;
+  const held=s.on;const K=held?900:380,Z=held?.9:.62;            // spring stiffness / damping ratio
+  const C=2*Math.sqrt(K)*Z,LT=held?1:0,ST=held?Math.min(.32,Math.abs(s.pv)/2600*.32):0;
+  const n=Math.max(1,Math.ceil(dt*240)),h=dt/n; // small fixed steps keep the springs stable when the screen drops to 30 fps
+  for(let q=0;q<n;q++){s.v+=(K*(s.tx-s.x)-C*s.v)*h;s.x+=s.v*h;
+   s.lv+=(420*(LT-s.lift)-2*Math.sqrt(420)*.75*s.lv)*h;s.lift+=s.lv*h;
+   s.sv+=(420*(ST-s.st)-2*Math.sqrt(420)*.42*s.sv)*h;s.st+=s.sv*h}
+  s.st=Math.max(-.1,Math.min(.4,s.st));s.lift=Math.max(-.2,Math.min(1.3,s.lift));
+  if(![s.x,s.v,s.lift,s.lv,s.st,s.sv].every(Number.isFinite)||Math.abs(s.x-s.tx)>s.w*s.bs.length*2){s.x=s.tx;s.v=0;s.lift=LT;s.lv=0;s.st=0;s.sv=0}
+  const tabs=s.c.classList.contains('tabs'),bx=tabs?.08:.14,by=tabs?.16:.22,l=Math.max(0,s.lift);
+  s.k.style.transform=`translateX(${s.x.toFixed(2)}px)`;
+  s.k.style.scale=`${((1+bx*l)*(1+s.st)).toFixed(4)} ${((1+by*l)*(1-s.st*.35)).toFixed(4)}`;
+  const idx=Math.max(0,Math.min(s.bs.length-1,Math.round(s.x/s.w)));s.bs.forEach((b,n)=>b.classList.toggle('under',held&&s.moved&&n===idx));
+  s.pv*=.85; // speed fades when the finger rests
+  const settled=!held&&Math.abs(s.x-s.tx)<.4&&Math.abs(s.v)<8&&Math.abs(s.lift)<.01&&Math.abs(s.st)<.004;
+  if(settled){finish(s);return}
+  raf=requestAnimationFrame(frame)}
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id||!g.on)return;const dx=(e.clientX-g.x0)/g.sc;
+  if(!g.moved){if(Math.abs(dx)<6)return;g.moved=true;g.c.classList.add('lift');g.k.style.setProperty('transition','background .2s,box-shadow .2s','important');try{g.c.setPointerCapture(e.pointerId)}catch{}}
+  const max=(g.bs.length-1)*g.w;let x=g.i0*g.w+dx;if(x<0)x=-Math.sqrt(-x*g.w*.5)*.6;if(x>max)x=max+Math.sqrt((x-max)*g.w*.5)*.6; // rubber band, heavier the further you pull
+  g.tx=x;const now=performance.now();const iv=(e.clientX-g.lastX)/g.sc/Math.max(8,now-g.lastT)*1000;g.pv=g.pv*.6+iv*.4;g.lastX=e.clientX;g.lastT=now;
   const r=g.c.getBoundingClientRect();g.c.style.setProperty('--gx',(e.clientX-r.left)+'px');g.c.style.setProperty('--gy',(e.clientY-r.top)+'px');
- });
- const up=e=>{if(!g||e.pointerId!==g.id)return;const s=g;g=null;s.c.classList.remove('lift');if(!s.moved)return;
-  const dx=e.clientX-s.x0;const i=Math.max(0,Math.min(s.bs.length-1,Math.round((s.i0*s.w+dx)/s.w)));
-  s.k.style.transition='';s.k.style.transform=`translateX(${i*s.w}px)`;swallow=true;setTimeout(()=>{swallow=false},50);
-  setTimeout(()=>{if(i!==s.i0)s.bs[i].click();else if(s.c.id==='side'||s.c.classList.contains('tabs'))s.c.classList.contains('tabs')?placeLens():setSideUI()},260)};
- document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  if(low.matches){g.x=g.tx;g.v=0}kick()});
+ const up=e=>{if(!g||e.pointerId!==g.id||!g.on)return;g.on=false;g.c.classList.remove('lift');
+  if(!g.moved){g=null;return}
+  const proj=g.tx+g.pv*.08/ (1) /1; // a flick carries a little further
+  const i=Math.max(0,Math.min(g.bs.length-1,Math.round(proj/g.w)));g.tx=i*g.w;g.tgt=i;g.bs.forEach(b=>b.classList.remove('under'));
+  swallow=true;setTimeout(()=>{swallow=false},50);
+  if(low.matches){g.x=g.tx;g.v=0;g.lift=0;g.st=0}
+  setTimeout(()=>{if(g&&!g.on&&g.tgt===i&&g.k===g.k)finish(g)},700); // never leave the lens mid-air
+  kick()};
+ function finish(s){if(g!==s)return;g=null;if(raf){cancelAnimationFrame(raf);raf=0}
+  s.k.style.scale='';s.k.style.setProperty('transition','none','important');s.k.style.transform=`translateX(${s.tgt*s.w}px)`;s.bs.forEach(b=>b.classList.remove('under'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>s.k.style.removeProperty('transition')));
+  if(s.tgt!==s.i0)s.bs[s.tgt].click();else if(s.c.id==='side')setSideUI();else if(s.c.classList.contains('tabs'))placeLens()}
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);document.addEventListener('lostpointercapture',e=>{if(g&&g.on&&g.moved&&e.pointerId===g.id&&e.target===g.c)up(e)},true); // the button's implicit touch capture moving to the bar is not a release
+ addEventListener('blur',()=>{if(g&&g.on)up({pointerId:g.id})});
+ document.addEventListener('touchmove',e=>{if(g&&g.on&&g.moved)e.preventDefault()},{passive:false}); // no page scroll while pulling the lens
+ document.addEventListener('touchstart',()=>{},{passive:true}); // iOS Safari shows :active only when a touch handler exists
  document.addEventListener('click',e=>{if(swallow&&e.target.closest('.seg,.tabs')){e.stopPropagation();e.preventDefault();swallow=false}},true);
 }
 // displacement map for the floating bar: pixels near the rim push the backdrop inward, like the edge of a lens
@@ -909,6 +956,27 @@ function setupRefract(){const ua=navigator.userAgent;if(!/Chrome\//.test(ua)||/E
 document.body.classList.toggle('rotated',!!db.settings.rotated);
 function renderAll(){renderToday();renderHist();renderSettings();restUI()}
 renderAll();theme();setSideUI();
+/* first-run tour: three short coach marks pointing at the real controls. Shown once, replayable from settings */
+const TOUR=[
+ {sel:'#fig',scroll:0,t:'体をタップ',d:'鍛えたい部位を指でタップすると、その部位の種目が出ます。左右にドラッグすると体が回ります。',hand:[.5,.3]},
+ {sel:'#plan',scroll:'plan',t:'今日のメニュー',d:'左の丸を押すと、前回と同じ重さと回数で1セット記録できます。種目名を押すと、重さを変えて記録できます。',hand:[.1,.12]},
+ {sel:'#dayseg',scroll:'plan',t:'切り替えは指で引っぱれます',d:'プッシュ・プル・レッグはタップでも、横に引っぱっても選べます。',hand:[.5,.5],opt:1},
+ {sel:'[data-tab="hist"]',t:'履歴',d:'記録した日、Big3 の称号、カレンダーはここにあります。',hand:[.5,.45]}];
+function tour(){const ov=document.createElement('div');ov.className='tour';ov.innerHTML='<div class="thole"></div><div class="thand"></div><div class="tcard" role="dialog" aria-live="polite"><b class="tt"></b><p class="td"></p><div class="tbtn"><button class="tskip">スキップ</button><span class="tdots"></span><button class="tnext">次へ</button></div></div>';
+ phone.appendChild(ov);let n=0;const steps=TOUR.filter(st=>document.querySelector(st.sel));
+ const show=()=>{const st=steps[n];if(st.scroll===0)$('#v-today').scrollTo(0,0);if(st.scroll==='plan'){const pl=$('#plan');$('#v-today').scrollTo(0,pl.offsetTop-260)}
+  requestAnimationFrame(()=>{const el=document.querySelector(st.sel),r=el.getBoundingClientRect(),pr=phone.getBoundingClientRect(),sc=pr.width/phone.offsetWidth||1;
+   const x=(r.left-pr.left)/sc-6,y=(r.top-pr.top)/sc-6,w=r.width/sc+12,h=r.height/sc+12;const hole=ov.querySelector('.thole');
+   Object.assign(hole.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:(st.sel.includes('tab')?26:18)+'px'});
+   const hd=ov.querySelector('.thand');Object.assign(hd.style,{left:(x+w*st.hand[0])+'px',top:(y+h*st.hand[1])+'px'});
+   const card=ov.querySelector('.tcard');card.querySelector('.tt').textContent=st.t;card.querySelector('.td').textContent=st.d;
+   const ph=phone.offsetHeight;const below=y+h+16;card.style.top=(below+170<ph?below:Math.max(16,y-16-card.offsetHeight))+'px';
+   card.querySelector('.tdots').innerHTML=steps.map((_,i)=>`<i${i===n?' class="on"':''}></i>`).join('');
+   card.querySelector('.tnext').textContent=n===steps.length-1?'はじめる':'次へ';})};
+ const done=()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),250);db.settings.tour=1;save();$('#v-today').scrollTo(0,0)};
+ ov.addEventListener('click',e=>{if(e.target.closest('.tskip'))return done();if(e.target.closest('.tnext')||e.target.closest('.thole')){n++;if(n>=steps.length)return done();show()}});
+ show();requestAnimationFrame(()=>ov.classList.add('in'))}
+if(!db.settings.tour)setTimeout(()=>{if(!document.querySelector('.tour')&&phone.querySelector('#fig'))tour()},900);
 /* ---------- cloud sync: the signed-in person's records follow their Claude account across devices ----------
    This device keeps the working copy (instant, works offline). Sets are stored one document per month,
    settings in "meta", written last so other devices see a consistent state. Sample sets are never uploaded. */
@@ -976,28 +1044,7 @@ if (!lowMotion.matches) {
   addEventListener('deviceorientation', e => { if (e.gamma != null) aim(135 + Math.max(-30, Math.min(30, e.gamma)) * 1.2); }, {passive: true});
 }
 
-/* ---- 3) レンズの伸び・拡大・色 (既存のドラッグ処理が付ける .lift と transform を見て足す) ---- */
-{
-  let last = null;
-  document.addEventListener('pointermove', e => {
-    const c = document.querySelector('.lift'); if (!c) { last = null; return; }
-    const k = c.querySelector(':scope>.knob,:scope>.lens'); if (!k) return;
-    const now = performance.now();
-    if (last && last.c === c) {
-      const v = Math.abs(e.clientX - last.x) / Math.max(8, now - last.t) * 1000;  // px/秒
-      const s = Math.min(.32, v / 2600 * .32);
-      last.s += (s - last.s) * .35;
-      const base = c.classList.contains('tabs') ? [1.08, 1.16] : [1.14, 1.22];
-      k.style.scale = `${(base[0] * (1 + last.s)).toFixed(3)} ${(base[1] * (1 - last.s * .35)).toFixed(3)}`;
-    } else last = {c, s: 0};
-    last.x = e.clientX; last.t = now;
-    // 下にある項目を少し拡大 (レンズの中が拡大されて見える)
-    const r = k.getBoundingClientRect(), cx = r.left + r.width / 2;
-    c.querySelectorAll(':scope>button').forEach(b => { const br = b.getBoundingClientRect(); b.classList.toggle('under', cx > br.left && cx < br.right); });
-  }, {passive: true});
-  const end = () => { document.querySelectorAll('.knob,.lens').forEach(k => { k.style.scale = ''; }); document.querySelectorAll('button.under').forEach(b => b.classList.remove('under')); last = null; };
-  addEventListener('pointerup', end); addEventListener('pointercancel', end);
-}
+/* 3) レンズの伸び・拡大は app.js のばねの処理が受け持つ */
 
 if (!refract) return;
 
