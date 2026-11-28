@@ -989,7 +989,7 @@ placeLens();
   const tabs=s.c.classList.contains('tabs'),bx=tabs?.08:.14,by=tabs?.16:.22,l=Math.max(0,s.lift);
   s.k.style.transform=`translateX(${s.x.toFixed(2)}px)`;
   s.k.style.scale=`${((1+bx*l)*(1+s.st)).toFixed(4)} ${((1+by*l)*(1-s.st*.35)).toFixed(4)}`;
-  const idx=Math.max(0,Math.min(s.bs.length-1,Math.round(s.x/s.w)));s.bs.forEach((b,n)=>b.classList.toggle('under',held&&s.moved&&n===idx));
+  const idx=held&&s.moved?Math.max(0,Math.min(s.bs.length-1,Math.round(s.x/s.w))):-1;if(idx!==s.ui){s.ui=idx;s.bs.forEach((b,n)=>b.classList.toggle('under',n===idx))}
   s.pv*=.85; // speed fades when the finger rests
   const settled=!held&&Math.abs(s.x-s.tx)<.4&&Math.abs(s.v)<8&&Math.abs(s.lift)<.01&&Math.abs(s.st)<.004;
   if(settled){finish(s);return}
@@ -999,7 +999,6 @@ placeLens();
   if(!g.moved){if(Math.abs(dx)<6)return;g.moved=true;g.c.classList.add('lift');g.k.style.setProperty('transition','background .2s,box-shadow .2s','important');try{g.c.setPointerCapture(e.pointerId)}catch{}}
   const max=(g.bs.length-1)*g.w;let x=g.i0*g.w+dx;if(x<0)x=-Math.sqrt(-x*g.w*.5)*.6;if(x>max)x=max+Math.sqrt((x-max)*g.w*.5)*.6; // rubber band, heavier the further you pull
   g.tx=x;const now=performance.now();const iv=(e.clientX-g.lastX)/g.sc/Math.max(8,now-g.lastT)*1000;g.pv=g.pv*.6+iv*.4;g.lastX=e.clientX;g.lastT=now;
-  const r=g.c.getBoundingClientRect();g.c.style.setProperty('--gx',(e.clientX-r.left)+'px');g.c.style.setProperty('--gy',(e.clientY-r.top)+'px');
   if(low.matches){g.x=g.tx;g.v=0}kick()});
  const up=e=>{if(!g||e.pointerId!==g.id||!g.on)return;g.on=false;g.c.classList.remove('lift');
   if(!g.moved){g=null;return}
@@ -1118,7 +1117,7 @@ if (!lowMotion.matches) {
   let tgt = 135, cur = 135, raf = 0;
   const step = () => { cur += (tgt - cur) * .12; root.style.setProperty('--la', cur.toFixed(1) + 'deg'); raf = Math.abs(tgt - cur) > .2 ? requestAnimationFrame(step) : 0; };
   const aim = a => { tgt = a; if (!raf) raf = requestAnimationFrame(step); };
-  addEventListener('pointermove', e => { aim(135 + (e.clientX / innerWidth - .5) * 50); }, {passive: true});
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !document.querySelector('.lift')) aim(135 + (e.clientX / innerWidth - .5) * 50); }, {passive: true}); // touch: no whole-page restyle while dragging or scrolling
   addEventListener('deviceorientation', e => { if (e.gamma != null) aim(135 + Math.max(-30, Math.min(30, e.gamma)) * 1.2); }, {passive: true});
 }
 
