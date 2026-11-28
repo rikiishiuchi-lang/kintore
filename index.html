@@ -345,6 +345,19 @@ body.rotated .dh{visibility:hidden}
 .b3each div{display:flex;flex-direction:column;gap:2px}.b3n{font-size:12px;color:var(--ink2)}.b3each b{font-size:17px;font-weight:600}
 .b3c{font-style:normal;font-size:11px;font-weight:600;align-self:flex-start;padding:2px 8px;border-radius:999px;margin-top:4px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
 .b3c.t-none{background:var(--fill);color:var(--ink2);box-shadow:none}
+/* Big3 hand-entered bests */
+.b3sub{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.b3pb{font-size:15px;white-space:nowrap;min-height:44px}
+.b3sub.col{flex-direction:column;align-items:stretch;gap:10px}
+.b3pb.first{min-height:44px!important;text-align:center;color:#fff;background:var(--acc);border-radius:999px;padding:0 16px;min-height:36px;font-weight:600}
+.b3form{margin-top:4px!important;padding:4px 0}
+.b3form .cust{margin:0;border-top:0;padding:10px 16px;min-height:52px}
+.b3form .cust+.cust{border-top:.5px solid var(--sep)}
+.b3form .main{display:flex;flex-direction:column}.b3form .main small{font-size:12px}
+.b3form input{width:90px}
+.b3act{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 8px;border-top:.5px solid var(--sep)}
+.pbsave{color:#fff;background:var(--acc);border-radius:999px;padding:0 22px;min-height:38px;font-weight:600;font-size:15px}
+.b3each div{cursor:pointer}
 /* card case */
 .case{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 20px}
 .mini{aspect-ratio:1.586/1;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.14)}
@@ -847,7 +860,10 @@ const histOpen=new Set();
 const TIERS=['ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ','ブラック'],TCLS=['bronze','silver','gold','plat','dia','black'];
 const B3=[['sq','スクワット',[65,100,130,165,200,230]],['bp','ベンチプレス',[55,80,110,135,160,190]],['dl','デッドリフト',[80,120,160,200,240,280]]],B3T=[200,300,400,500,600,700];
 const tierOf=(v,th)=>{let i=-1;th.forEach((t,j)=>{if(v>=t)i=j});return i};
-const maxW=(id,sets=db.sets)=>sets.reduce((a,x)=>x.e===id&&x.w>a?x.w:a,0);
+/* Big3 bests typed in by hand (for people who start the app with years of lifting behind them). They count for titles and cards only, never as a logged set */
+const manW=id=>(db.big3&&db.big3[id]&&db.big3[id].w)||0;
+const maxW=(id,sets=db.sets)=>sets.reduce((a,x)=>x.e===id&&x.w>a?x.w:a,manW(id));
+let b3edit=false;
 const TEN=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','BLACK'];
 function big3Of(sets){const ws=B3.map(([id])=>maxW(id,sets));const all=ws.every(w=>w>0);const tot=ws.reduce((a,b)=>a+b,0);return {ws,all,tot,ti:all?tierOf(tot,B3T):-1}}
 const realSets=()=>db.sets.filter(x=>!x.s);
@@ -860,10 +876,11 @@ function cardFace(ti,tot,ws,big){const nm=(db.settings.name||'KINTORE MEMBER').t
  <div class="b3lifts num">${B3.map(([id],i)=>`<span>${['SQ','BP','DL'][i]} <b>${ws[i]?fmtW(ws[i]):'—'}</b></span>`).join('')}</div>
  <div class="b3bot"><span class="b3name">${esc(nm)}</span><span class="b3no num">${ti<0?'':(cardDate(ti)?'SINCE '+cardDate(ti):'No. '+no)}</span></div></div>`}
 function big3HTML(){const {ws,all,tot,ti}=big3Of(db.sets);
- const next=all?(ti<5?`あと <b class="num">${fmtW(B3T[ti+1]-tot)} kg</b> で${TIERS[ti+1]}カード`:'最上位のカードです'):`${B3.filter((b,i)=>!ws[i]).map(b=>b[1]).join('・')}を記録するとカードが届きます`;
+ const next=all?(ti<5?`あと <b class="num">${fmtW(B3T[ti+1]-tot)} kg</b> で${TIERS[ti+1]}カード`:'最上位のカードです'):`${B3.filter((b,i)=>!ws[i]).map(b=>b[1]).join('・')}を記録するか、今までの自己ベストを入れるとカードが届きます`;
  const got=new Set((db.cards||[]).map(c=>c.t));
  return `<h2 class="sec first">Big3</h2><div class="b3wrap" id="b3card">${cardFace(ti,tot,ws)}</div>
- <div class="b3sub"><span>${next}</span></div>
+ <div class="b3sub${all?'':' col'}"><span>${next}</span>${b3edit?'':`<button class="link b3pb${all?'':' first'}" data-pbedit>${all?'自己ベストを直接入力':'自己ベストを入れる'}</button>`}</div>
+ ${b3edit?`<div class="group b3form">${B3.map(([id,nm])=>{const lg=db.sets.reduce((a,x)=>x.e===id&&x.w>a?x.w:a,0);return `<label class="row cust"><span class="main">${nm}${lg?`<small class="sub num">記録の最高 ${fmtW(lg)} kg</small>`:''}</span><input data-pb="${id}" inputmode="decimal" enterkeyhint="done" placeholder="0" value="${manW(id)?fmtW(manW(id)):''}" aria-label="${nm}の自己ベスト (kg)"><span class="unit">kg</span></label>`}).join('')}<div class="b3act"><button class="link" data-pbcancel>キャンセル</button><button class="pbsave" data-pbsave>保存</button></div></div><p class="foot">今まで挙げた最高の重さ (1回でも可) を入れてください。称号とカードだけに使い、記録の一覧には入りません。セットで記録した重さの方が重ければ、そちらが使われます。</p>`:''}
  <div class="group b3each">${B3.map(([id,nm,th],i)=>{const t=tierOf(ws[i],th);return `<div><span class="b3n">${nm}</span><b class="num">${ws[i]?fmtW(ws[i])+' kg':'—'}</b><i class="b3c t-${t<0?'none':TCLS[t]}">${t<0?'—':TIERS[t]}</i></div>`}).join('')}</div>
  <h2 class="sec">カード入れ</h2><div class="case">${TIERS.map((n,i)=>got.has(i)?`<button class="mini t-${TCLS[i]}" data-card="${i}" aria-label="${n}カードを見る"><b>${TEN[i]}</b><small>${B3T[i]}</small></button>`:`<span class="mini lock"><b>${TEN[i]}</b><small>${B3T[i]} kg</small></span>`).join('')}</div>
  <p class="foot">称号は各種目で実際に挙げた最高重量で決まります。合計が ${B3T.join('・')} kg を超えるたびに新しいカードが届きます。カードは指でなぞると傾きます。</p>`}
@@ -901,6 +918,9 @@ function renderHist(){
 }
 $('#hist').addEventListener('click',e=>{
  const cn=e.target.closest('[data-cal]');if(cn){const now=new Date();const [y,m]=(calM||`${now.getFullYear()}-${pad(now.getMonth()+1)}`).split('-').map(Number);const d=new Date(y,m-1+ +cn.dataset.cal,1);calM=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;renderHist();return}
+ if(e.target.closest('[data-pbedit]')||(!b3edit&&e.target.closest('.b3each div'))){b3edit=true;renderHist();setTimeout(()=>{const i=document.querySelector('[data-pb]');if(i)i.focus()},50);return}
+ if(e.target.closest('[data-pbcancel]')){b3edit=false;renderHist();return}
+ if(e.target.closest('[data-pbsave]')){db.big3=db.big3||{};document.querySelectorAll('[data-pb]').forEach(i=>{const v=parseFloat(i.value.replace(',','.'));const id=i.dataset.pb;if(v>0&&v<1000){if(manW(id)!==v)db.big3[id]={w:+v.toFixed(2),at:Date.now()}}else delete db.big3[id]});save();b3edit=false;renderHist();checkCards();toast('自己ベストを保存しました');return}
  const mc=e.target.closest('[data-card]');if(mc){showCard(+mc.dataset.card,false);return}
  const cd=e.target.closest('[data-calday]');if(cd){const h=document.getElementById('d-'+cd.dataset.calday);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}return}
  const b=e.target.closest('[data-delday]');if(b){removeSets(b.dataset.delday.split(','),b.dataset.lab);return}
@@ -1038,7 +1058,7 @@ const TOUR=[
  {sel:'#fig',scroll:0,t:'体をタップ',d:'鍛えたい部位を指でタップすると、その部位の種目が出ます。左右にドラッグすると体が回ります。',hand:[.5,.3]},
  {sel:'#plan',scroll:'plan',t:'今日のメニュー',d:'左の丸を押すと、前回と同じ重さと回数で1セット記録できます。種目名を押すと、重さを変えて記録できます。',hand:[.1,.12]},
  {sel:'#dayseg',scroll:'plan',t:'切り替えは指で引っぱれます',d:'プッシュ・プル・レッグはタップでも、横に引っぱっても選べます。',hand:[.5,.5],opt:1},
- {sel:'[data-tab="hist"]',t:'履歴',d:'記録した日、Big3 の称号、カレンダーはここにあります。',hand:[.5,.45]}];
+ {sel:'[data-tab="hist"]',t:'履歴',d:'記録した日、Big3 のカード、カレンダーはここにあります。Big3 は今までの自己ベストを直接入れると、すぐにカードがもらえます。',hand:[.5,.45]}];
 function tour(){const ov=document.createElement('div');ov.className='tour';ov.innerHTML='<div class="thole"></div><div class="thand"></div><div class="tcard" role="dialog" aria-live="polite"><b class="tt"></b><p class="td"></p><div class="tbtn"><button class="tskip">スキップ</button><span class="tdots"></span><button class="tnext">次へ</button></div></div>';
  phone.appendChild(ov);let n=0;const steps=TOUR.filter(st=>document.querySelector(st.sel));
  const show=()=>{const st=steps[n];if(st.scroll===0)$('#v-today').scrollTo(0,0);if(st.scroll==='plan'){const pl=$('#plan');$('#v-today').scrollTo(0,pl.offsetTop-260)}
@@ -1068,7 +1088,7 @@ if(!db.settings.tour)setTimeout(()=>{if(!document.querySelector('.tour')&&phone.
  const show=st=>{sync={st,at:Date.now()};const el=document.getElementById('sync-st');if(el)el.textContent=syncTxt()};
  function build(){const docs={};db.sets.filter(s=>!s.s).forEach(s=>{const k=month(s.t);(docs[k]=docs[k]||{sets:[]}).sets.push(s)});
   Object.keys(sent).forEach(k=>{if(k.startsWith('sets-')&&!docs[k])docs[k]={sets:[]}});
-  docs.meta={u:db.u||Date.now(),settings:db.settings,custom:db.custom,notes:db.notes,plans:db.plans};return docs}
+  docs.meta={u:db.u||Date.now(),settings:db.settings,custom:db.custom,notes:db.notes,plans:db.plans,big3:db.big3||{},cards:db.cards||[]};return docs}
  let busy=false,again=false;
  async function push(){if(busy){again=true;return}busy=true;show('busy');
   try{const docs=build();
@@ -1088,7 +1108,7 @@ if(!db.settings.tour)setTimeout(()=>{if(!document.querySelector('.tour')&&phone.
   let extra=[];if(!db.syncU||lu>db.syncU){const ids=new Set(rs.map(s=>s.id));extra=db.sets.filter(s=>!s.s&&!ids.has(s.id))}
   const samples=rs.length||extra.length?[]:db.sets.filter(s=>s.s);
   db.sets=rs.concat(extra,samples);db.seeded=true;
-  if(m.settings)db.settings=Object.assign(db.settings,m.settings);db.custom=m.custom||db.custom;db.notes=m.notes||{};db.plans=m.plans||{};
+  if(m.settings)db.settings=Object.assign(db.settings,m.settings);db.custom=m.custom||db.custom;db.notes=m.notes||{};db.plans=m.plans||{};if(m.big3)db.big3=m.big3;if(m.cards)db.cards=m.cards;
   sent.meta=JSON.stringify(m);db.u=m.u;db.syncU=m.u;keep();
   try{renderAll();theme()}catch{}
   if(extra.length){db.u=Date.now();keep();await push()}else show('ok');
