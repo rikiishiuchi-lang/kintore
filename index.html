@@ -175,7 +175,7 @@ body.rotated .dh{visibility:hidden}
 /* debate round additions */
 .ckhit{width:44px;height:44px;margin:-10px -6px -10px -12px;display:grid;place-items:center;flex:none}
 .ck b{font-size:12px;font-weight:700;color:#fff}
-.ckhit:active .ck{transform:scale(.9)}.ck{transition:transform .12s var(--ease),background .15s}
+.ckhit:active .ck{transform:scale(.9)}.ckhit{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.ck.hold{transform:scale(.72)!important;transition:transform .5s var(--ease)!important;background:var(--red,#ff3b30)!important;border-color:transparent!important}.ck{transition:transform .12s var(--ease),background .15s}
 .toast{position:absolute;left:12px;right:12px;bottom:96px;z-index:20;display:flex;align-items:center;gap:8px;background:light-dark(#1c1c1e,#3a3a3c);color:#fff;border-radius:14px;padding:4px 4px 4px 16px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .25s var(--ease),opacity .2s}
 .toast.on{transform:none;opacity:1;pointer-events:auto}.toast span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{color:light-dark(#ffb340,#ff9f0a);font-weight:600;min-height:44px;padding:0 12px}
@@ -711,7 +711,7 @@ function renderToday(){
 const CHEV='<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>';
 const BACK='<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>';
 document.addEventListener('click',e=>{
- const qk=e.target.closest('[data-quick]');if(qk){quickLog(qk.dataset.quick);return}
+ const qk=e.target.closest('[data-quick]');if(qk){if(lpDone){lpDone=false;return}quickLog(qk.dataset.quick);return}
  const c=e.target.closest('[data-ex]');if(c&&!c.closest('.sheet')){openLogger(c.dataset.ex,null,curSplit().days.length&&planOf(dayPick).includes(c.dataset.ex)?dayPick:null);return}
  const dd=e.target.closest('[data-day]');if(dd){dayPick=dd.dataset.day;editing=false;renderToday();return}
  if(e.target.closest('#edit')){editing=!editing;renderToday();return}
@@ -797,7 +797,7 @@ function setRuler(k,v){const el=pLog.querySelector(`[data-ru="${k}"] .rsc`);if(!
 function initRulers(){pLog.querySelectorAll('.ruler').forEach(ru=>{const k=ru.dataset.ru,c=RU[k],tick=tickOf(k),sc=ru.querySelector('.rsc');
   ru.style.setProperty('--half',(sc.clientWidth/2)+'px');setRuler(k,cur[k]);
   const settle=()=>{clearTimeout(sc._t);sc._t=setTimeout(()=>{if(sc._down||!sc._user)return;const to=Math.round(sc.scrollLeft/c.px)*c.px;if(Math.abs(sc.scrollLeft-to)>.5)sc.scrollTo({left:to,behavior:'smooth'})},130)};
-  sc.addEventListener('scroll',()=>{if(!sc._user)return;const v=+(c.min+Math.round(sc.scrollLeft/c.px)*tick).toFixed(2);
+  sc.addEventListener('scroll',()=>{if(!sc._user)return;const v=Math.max(c.min,Math.min(c.max,+(c.min+Math.round(sc.scrollLeft/c.px)*tick).toFixed(2)));
    if(v!==cur[k]){cur[k]=v;const inp=$(k==='w'?'#in-w':'#in-r');inp.value=k==='w'?fmtW(v):v;sc.setAttribute('aria-valuenow',v);fit()}settle()},{passive:true});
   const user=()=>{sc._user=true;const a=document.activeElement;if(a&&a.matches&&a.matches('.big input'))a.blur()};
   sc.addEventListener('touchstart',()=>{user();sc._down=true},{passive:true});
@@ -850,6 +850,15 @@ function logSet(){
 /* one-tap log from the menu circle, with undo */
 let toastT;
 function toast(html,undo){const t=$('#toast');t.innerHTML=`<span>${html}</span>${undo?'<button id="undo">取り消す</button>':''}`;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3000);if(undo)$('#undo').onclick=()=>{t.classList.remove('on');undo()}}
+/* 丸の長押し: 今日の最後の1セットを消す */
+let lpT=0,lpDone=false,lpXY=null;
+const lpStop=()=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.ck.hold').forEach(x=>x.classList.remove('hold'))};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-quick]');lpDone=false;if(!h)return;const ts=todaySets(h.dataset.quick);if(!ts.length)return;
+ lpXY=[e.clientX,e.clientY];const ck=h.querySelector('.ck');ck.classList.add('hold');clearTimeout(lpT);
+ lpT=setTimeout(()=>{lpT=0;lpDone=true;setTimeout(()=>{lpDone=false},900);const st=todaySets(h.dataset.quick).pop();if(st){if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}removeSets([st.id],setTxt(st))}},520)},{passive:true});
+document.addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>9)lpStop()},{passive:true});
+['pointerup','pointercancel','scroll'].forEach(t=>document.addEventListener(t,lpStop,{passive:true,capture:true}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-quick]'))e.preventDefault()});
 function removeSets(ids,label){const gone=db.sets.filter(x=>ids.includes(x.id));if(!gone.length)return;db.sets=db.sets.filter(x=>!ids.includes(x.id));save();renderAll();if(phone.classList.contains('sheet-open')&&cur&&pLog.className==='page')renderLogger();
  toast(`${esc(label)} を削除`,()=>{db.sets.push(...gone);save();renderAll();if(phone.classList.contains('sheet-open')&&cur&&pLog.className==='page')renderLogger()})}
 function quickLog(id){
