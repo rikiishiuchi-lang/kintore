@@ -578,7 +578,7 @@ const EX=[
 ['run','ランニング',12],['swim','水泳',12],['bike','サイクリング',12],['walk','ウォーキング',12]
 ];
 /* 有酸素 (group 12): distance (km) in w, minutes in r. Colours the whole body lightly. */
-const CARDIO=12,isC=ex=>ex&&ex.g===CARDIO;
+const CARDIO=12,isC=ex=>ex&&ex.g===CARDIO,MU=id=>id==='swim'?'m':'km'; // swimming is logged in metres
 /* secondary muscles: how strongly another part works, 0–1 (my own estimates from common EMG summaries; rough) */
 const SEC={bp:{5:.35,3:.3},ibp:{3:.4,5:.3},dbp:{5:.3,3:.3},cp:{5:.3,3:.2},pu:{5:.35,3:.2,7:.15},dip:{5:.55,3:.25},dfly:{3:.15},cco:{3:.15},
  cgb:{1:.4,3:.2},sp:{5:.35},ur:{2:.3,4:.15},rr:{2:.3},
@@ -623,15 +623,15 @@ const today=()=>dayKey(Date.now());
 const WD='日月火水木金土';
 const fmtDay=k=>{const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d);return `${m}月${d}日(${WD[dt.getDay()]})`};
 const fmtW=w=>w?(+w).toFixed(2).replace(/\.?0+$/,''):'0';
-const pace=s=>{if(!s.w||!/^(run|walk)$/.test(s.e))return '';const p=s.r/s.w;return ` (${Math.floor(p)}:${String(Math.round(p%1*60)).padStart(2,'0')}/km)`};
-const setTxt=s=>isC(exById(s.e))?`${fmtW(s.w)} km · ${s.r}分${pace(s)}`:s.w?`${fmtW(s.w)} kg × ${s.r}`:`自重 × ${s.r}`;
-const setShort=s=>isC(exById(s.e))?`${fmtW(s.w)}km·${s.r}分`:s.w?`${fmtW(s.w)}×${s.r}`:`自重×${s.r}`;
+const pace=s=>{if(!s.w)return '';if(s.e==='swim'){const p=s.r/(s.w/100);return ` (${Math.floor(p)}:${String(Math.round(p%1*60)).padStart(2,'0')}/100m)`}if(!/^(run|walk)$/.test(s.e))return '';const p=s.r/s.w;return ` (${Math.floor(p)}:${String(Math.round(p%1*60)).padStart(2,'0')}/km)`};
+const setTxt=s=>isC(exById(s.e))?`${fmtW(s.w)} ${MU(s.e)} · ${s.r}分${pace(s)}`:s.w?`${fmtW(s.w)} kg × ${s.r}`:`自重 × ${s.r}`;
+const setShort=s=>isC(exById(s.e))?`${fmtW(s.w)}${MU(s.e)}·${s.r}分`:s.w?`${fmtW(s.w)}×${s.r}`:`自重×${s.r}`;
 const e1rm=s=>isC(exById(s.e))?0:(s.w||0)*(1+s.r/30);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function setsBy(exId){return db.sets.filter(s=>s.e===exId).sort((a,b)=>a.t-b.t)}
 function todaySets(exId){const k=today();return setsBy(exId).filter(s=>dayKey(s.t)===k)}
 function lastSession(exId){const k=today();const past=setsBy(exId).filter(s=>dayKey(s.t)<k);if(!past.length)return null;const lk=dayKey(past[past.length-1].t);return {day:lk,sets:past.filter(s=>dayKey(s.t)===lk)}}
-function prefill(ex){const t=todaySets(ex.id);if(t.length)return {w:t[t.length-1].w,r:t[t.length-1].r,prev:1};const l=lastSession(ex.id);if(l){const top=l.sets.reduce((a,b)=>b.w>a.w?b:a);return {w:top.w,r:top.r,prev:1}}return isC(ex)?{w:5,r:30,prev:0}:{w:ex.bw?0:startW(ex),r:10,prev:0}}
+function prefill(ex){const t=todaySets(ex.id);if(t.length)return {w:t[t.length-1].w,r:t[t.length-1].r,prev:1};const l=lastSession(ex.id);if(l){const top=l.sets.reduce((a,b)=>b.w>a.w?b:a);return {w:top.w,r:top.r,prev:1}}return isC(ex)?{w:ex.id==='swim'?1000:5,r:30,prev:0}:{w:ex.bw?0:startW(ex),r:10,prev:0}}
 /* sample data (first visit only, removable) */
 function seed(){
  if(db.seeded)return;db.seeded=true;
@@ -781,7 +781,7 @@ function openLogger(id,fromGroup,day){
  renderLogger();showPage('log');openSheet();
 }
 function renderLogger(){
- const {ex}=cur;const ts=todaySets(ex.id);const last=lastSession(ex.id);CARD=isC(ex);const U=CARD?['距離','km','時間','分']:['重量','kg','回数','回'];
+ const {ex}=cur;const ts=todaySets(ex.id);const last=lastSession(ex.id);CARD=isC(ex);SWIM=ex.id==='swim';const U=CARD?['距離',MU(ex.id),'時間','分']:['重量','kg','回数','回'];
  const best=Math.max(0,...db.sets.filter(s=>s.e===ex.id).map(e1rm));
  pLog.innerHTML=`<div class="nav">${sheetFrom!==null?`<button class="link" data-back>${BACK}${esc(sheetFrom?GROUPS[sheetFrom]:'部位一覧')}</button>`:'<button class="link" data-close>閉じる</button>'}<span class="t">${esc(ex.name)}</span><button class="link b" data-logtop aria-label="このセットを記録">記録</button></div>
  <div class="pscroll">
@@ -801,13 +801,13 @@ function renderLogger(){
 }
 const RIRS=[[0,'限界'],[1,'1回'],[2,'2回'],[3,'3回〜']];const rirTxt=v=>v===0?'限界':v===3?'余力 3回〜':'余力 '+v+'回';
 function rirUI(){const rr=$('#rir');if(rr)rr.innerHTML=RIRS.map(([v,l])=>`<button class="press${cur.rir===v?' on':''}" data-rir="${v}" aria-pressed="${cur.rir===v}"><b>${l}</b></button>`).join('')}
-function fit(){const pp=$('#prevpill');if(pp){const same=Math.abs(cur.w-cur.base)<1e-6;pp.textContent=`${todaySets(cur.ex.id).length?'直前':cur.hasPrev?'前回':CARD?'初期':hasProfile()?'目安':'初期'} ${fmtW(cur.base)} ${CARD?'km':'kg'}`;pp.classList.toggle('same',same);pp.disabled=same}
- const cm=$('#cta-main');if(cm)cm.textContent=CARD?`${fmtW(cur.w)} km · ${cur.r}分 を記録`:`${cur.w?fmtW(cur.w)+' kg':'自重'} × ${cur.r}回 を記録`;pLog.querySelectorAll('.big input').forEach(i=>{i.style.width=Math.max(1.4,i.value.length*.56+.35)+'em'})}
+function fit(){const pp=$('#prevpill');if(pp){const same=Math.abs(cur.w-cur.base)<1e-6;pp.textContent=`${todaySets(cur.ex.id).length?'直前':cur.hasPrev?'前回':CARD?'初期':hasProfile()?'目安':'初期'} ${fmtW(cur.base)} ${CARD?MU(cur.ex.id):'kg'}`;pp.classList.toggle('same',same);pp.disabled=same}
+ const cm=$('#cta-main');if(cm)cm.textContent=CARD?`${fmtW(cur.w)} ${MU(cur.ex.id)} · ${cur.r}分 を記録`:`${cur.w?fmtW(cur.w)+' kg':'自重'} × ${cur.r}回 を記録`;pLog.querySelectorAll('.big input').forEach(i=>{i.style.width=Math.max(1.4,i.value.length*.56+.35)+'em'})}
 /* number line: slide sideways to change the value. Native scrolling gives the momentum; the value is the tick under the needle */
-const RU0={w:{px:10,min:0,max:400},r:{px:26,min:1,max:60}},RUC={w:{px:12,min:0,max:100},r:{px:12,min:1,max:600}};
-let CARD=false;const RU=new Proxy({},{get:(_,k)=>(CARD?RUC:RU0)[k]});
-const tickOf=k=>CARD?(k==='w'?.1:1):k==='w'?(db.settings.tick>0?db.settings.tick:.5):1;
-function rulerHTML(k){const c=RU[k],tick=tickOf(k),n=Math.round((c.max-c.min)/tick),mv=CARD?(k==='w'?1:10):k==='w'?Math.max(1,Math.ceil(5/tick-1e-9))*tick:5;
+const RU0={w:{px:10,min:0,max:400},r:{px:26,min:1,max:60}},RUC={w:{px:12,min:0,max:100},r:{px:12,min:1,max:600}},RUS={w:{px:12,min:0,max:10000},r:RUC.r};
+let CARD=false,SWIM=false;const RU=new Proxy({},{get:(_,k)=>(SWIM?RUS:CARD?RUC:RU0)[k]});
+const tickOf=k=>CARD?(k==='w'?(SWIM?25:.1):1):k==='w'?(db.settings.tick>0?db.settings.tick:.5):1;
+function rulerHTML(k){const c=RU[k],tick=tickOf(k),n=Math.round((c.max-c.min)/tick),mv=CARD?(k==='w'?(SWIM?100:1):10):k==='w'?Math.max(1,Math.ceil(5/tick-1e-9))*tick:5;
  const first=Math.ceil(c.min/mv-1e-9)*mv;let labs='';for(let v=first;v<=c.max+1e-9;v+=mv)labs+=`<span data-jump="${+v.toFixed(2)}" style="left:${((v-c.min)/tick*c.px).toFixed(1)}px">${fmtW(+v.toFixed(2))}</span>`;
  return `<div class="ruler" data-ru="${k}"><div class="rsc" tabindex="0" role="slider" aria-label="${k==='w'?'重量':'回数'}の数直線" aria-valuemin="${c.min}" aria-valuemax="${c.max}"><div class="rin"><i class="rsp"></i><div class="rbody" style="--n:${n};--px:${c.px};--mp:${(mv/tick*c.px).toFixed(1)};--mo:${((first-c.min)/tick*c.px).toFixed(1)}">${labs}</div><i class="rsp"></i></div></div></div>`}
 function setRuler(k,v){const el=pLog.querySelector(`[data-ru="${k}"] .rsc`);if(!el)return;const c=RU[k];el._user=false;el.scrollLeft=(Math.max(c.min,Math.min(c.max,v))-c.min)/tickOf(k)*c.px;el.setAttribute('aria-valuenow',v)}
