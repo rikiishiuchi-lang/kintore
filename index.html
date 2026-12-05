@@ -249,7 +249,7 @@ body.rotated .dh{visibility:hidden}
 .toast{bottom:100px!important;background:light-dark(rgba(28,28,30,.72),rgba(72,72,76,.6))!important;-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 1px rgba(255,255,255,.22),0 10px 30px rgba(0,0,0,.25)!important;border-radius:22px!important}
 .seg{background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}
-.seg .knob{background:light-dark(rgba(255,255,255,.92),rgba(120,120,128,.55))!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+.seg .knob{background:light-dark(rgba(255,255,255,.92),rgba(120,120,128,.55))!important;
  box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.04),rgba(255,255,255,.18)),inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.25)),0 3px 8px rgba(0,0,0,.12)!important}
 .round{background:light-dark(rgba(118,118,128,.1),rgba(118,118,128,.24));box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.8),rgba(255,255,255,.08)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06))}
 .cta{background:linear-gradient(180deg,light-dark(#ff9a2e,#ffb13d),var(--acc));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.18),0 6px 16px light-dark(rgba(245,124,0,.28),rgba(255,159,10,.22))}
@@ -299,7 +299,7 @@ body.rotated .dh{visibility:hidden}
 .cta:active{transform:scale(1.03)!important}
 /* 引っぱり中: レンズが強調色に染まり、下の項目が拡大される */
 .lift .knob,.tabs.lift .lens{background:color-mix(in srgb,var(--acc) 22%,light-dark(rgba(255,255,255,.3),rgba(255,255,255,.06)))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent),inset 1.5px 2px 3px -1px rgba(255,255,255,.9),inset 0 0 14px color-mix(in srgb,var(--acc) 25%,transparent),0 10px 28px color-mix(in srgb,var(--acc) 28%,transparent)!important}
-.seg.lift .knob{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent),inset 1.5px 2px 3px -1px rgba(255,255,255,.9),0 4px 12px color-mix(in srgb,var(--acc) 22%,transparent)!important}
+.seg.lift .knob{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent),inset 1.5px 2px 3px -1px rgba(255,255,255,.9),0 4px 12px color-mix(in srgb,var(--acc) 22%,transparent)!important}
 .seg button,.tabs button{transition:scale .25s cubic-bezier(.2,1.4,.4,1),color .2s}
 .seg button.under,.tabs button.under{scale:1.12}
 /* 屈折が使えるブラウザ: ガラスを透明寄りにして、縁で曲がる背景を見せる */
@@ -432,6 +432,7 @@ button,.row,a,label{touch-action:manipulation}
 .hintlink{font-size:13px;margin-top:4px;min-height:32px}
 .pk .tick{opacity:0;transition:opacity .15s}.pk.on .tick{opacity:1}.pk.on .main{font-weight:600}
 .dayedit{margin-top:12px!important}.dayedit .cust{margin:0;border:0;padding:10px 16px}.dayedit .cust input{width:140px}
+.morebtn{display:block;width:100%;margin:12px 0 0;padding:14px 16px;border:0;border-radius:12px;background:var(--cell);color:var(--acc);font:inherit;font-size:15px;text-align:center;cursor:pointer}.morebtn:active{opacity:.6}
 </style>
 </head>
 <body>
@@ -604,7 +605,8 @@ try{db=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!db||!Array.isArray(db.sets))db={sets:[],custom:[],settings:{rest:90,step:2.5},seeded:false};
 db.settings.split=db.settings.split||'ppl';db.settings.look=db.settings.look||'auto';if(db.settings.rir===undefined)db.settings.rir=1;db.notes=db.notes||{};db.settings.recov=db.settings.recov||{};db.plans=db.plans||{};
 let onSave=null,sync={st:'local',at:0};
-const save=()=>{db.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}if(onSave)onSave()};
+const DIRTY={today:1,hist:1,set:1}; // views rebuilt lazily: only the visible one renders, the others when opened
+const save=()=>{db.u=Date.now();DIRTY.hist=DIRTY.set=1;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}if(onSave)onSave()};
 function syncTxt(){const hm=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};return sync.st==='ok'?`同期済み ${hm(sync.at)}`:sync.st==='busy'?'同期中…':sync.st==='err'?'同期できませんでした':'この端末だけ'}
 db.hidden=db.hidden||[];db.mydays=db.mydays||[];
 const allEx=()=>[...EX.map(([id,name,g,bw])=>({id,name,g,bw:!!bw})),...db.custom];
@@ -615,7 +617,7 @@ const START={bp:.8,ibp:.65,dbp:.28,dfly:.15,cp:.7,cco:.2,dl:1.2,lpd:.7,bor:.6,sr
 const LVL=[.45,.7,1,1.25],SEXM=[.8,1,.6];
 const hasProfile=()=>db.settings.bw>0;
 function startW(ex){const r=START[ex.id];if(!r||!hasProfile())return 20;const v=db.settings.bw*r*LVL[db.settings.lvl??0]*SEXM[db.settings.sex||0];return v>=20?Math.round(v/2.5)*2.5:Math.max(1,Math.round(v))}
-const exById=id=>allEx().find(e=>e.id===id)||{id,name:'不明な種目',g:0};
+let EXM=null,EXK='';const exById=id=>{const k=db.custom.map(c=>c.id+c.name+c.g).join('|');if(!EXM||EXK!==k){EXM=new Map(allEx().map(e=>[e.id,e]));EXK=k}return EXM.get(id)||{id,name:'不明な種目',g:0}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -797,7 +799,7 @@ function renderLogger(){
   ${last?`<h2 class="sec">前回 · ${esc(fmtDay(last.day))}</h2><div class="group prev">${last.sets.map((s,i)=>`<div class="row${i===ts.length?' next':''}"><span class="setn num">${i+1}</span><span class="main num">${esc(setTxt(s))}</span></div>`).join('')}</div>`:''}
   ${CARD?'':trend(ex.id)}
  </div>`;
- restUI();rirUI();fit();initRulers();
+ restUI.last=null;restUI();rirUI();fit();initRulers();
 }
 const RIRS=[[0,'限界'],[1,'1回'],[2,'2回'],[3,'3回〜']];const rirTxt=v=>v===0?'限界':v===3?'余力 3回〜':'余力 '+v+'回';
 function rirUI(){const rr=$('#rir');if(rr)rr.innerHTML=RIRS.map(([v,l])=>`<button class="press${cur.rir===v?' on':''}" data-rir="${v}" aria-pressed="${cur.rir===v}"><b>${l}</b></button>`).join('')}
@@ -874,7 +876,7 @@ const haptic=(()=>{let lb=null;return ()=>{try{if(navigator.vibrate&&navigator.v
  try{if(!lb){lb=document.createElement('label');lb.setAttribute('aria-hidden','true');lb.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;lb.appendChild(i);document.body.appendChild(lb)}lb.click()}catch(_){}}})();
 /* 丸の長押し: 今日の最後の1セットを消す */
 let lpT=0,lpDone=false,lpXY=null;
-const lpStop=()=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.ck.hold').forEach(x=>x.classList.remove('hold'))};
+const lpStop=()=>{if(!lpT)return;clearTimeout(lpT);lpT=0;document.querySelectorAll('.ck.hold').forEach(x=>x.classList.remove('hold'))};
 document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-quick]');lpDone=false;if(!h)return;const ts=todaySets(h.dataset.quick);if(!ts.length)return;
  lpXY=[e.clientX,e.clientY];const ck=h.querySelector('.ck');ck.classList.add('hold');clearTimeout(lpT);
  lpT=setTimeout(()=>{lpT=0;lpDone=true;setTimeout(()=>{lpDone=false},900);const st=todaySets(h.dataset.quick).pop();if(st){haptic();removeSets([st.id],setTxt(st))}},520)},{passive:true});
@@ -934,6 +936,7 @@ function startRest(){const sec=db.settings.rest;if(!sec)return;restEnd=Date.now(
 function restUI(){
  const left=Math.ceil((restEnd-Date.now())/1000);
  const on=left>0;const txt=on?`${Math.floor(left/60)}:${pad(left%60)}`:'';
+ if(txt===restUI.last)return;restUI.last=txt; // touch the blurred pill only when the shown second changes
  document.querySelectorAll('.rest').forEach(el=>{el.classList.toggle('on',on);el.querySelector('.t').textContent=txt});
  if(!on)clearInterval(restIv);
 }
@@ -1007,6 +1010,7 @@ function calHTML(byDay){const now=new Date();const cur0=`${now.getFullYear()}-${
  for(let i=0;i<off;i++)cells+='<span></span>';
  for(let d=1;d<=n;d++){const k=`${y}-${pad(m)}-${pad(d)}`;const on=!!byDay[k];if(on)cnt++;cells+=on?`<button class="cd on${k===tk?' now':''}" data-calday="${k}" aria-label="${m}月${d}日の記録へ">${d}</button>`:`<span class="cd${k===tk?' now':''}">${d}</span>`}
  return `<h2 class="sec">カレンダー</h2><div class="group cal"><div class="calh"><button class="calnav" data-cal="-1" aria-label="前の月"><svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1L1 7l6 6"/></svg></button><span class="calt">${y}年${m}月<small>${cnt}日</small></span><button class="calnav" data-cal="1" aria-label="次の月"${(calM||cur0)>=cur0?' disabled':''}><svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></div><div class="calw">${'月火水木金土日'.split('').map(w=>`<span>${w}</span>`).join('')}</div><div class="calg">${cells}</div></div>`}
+let histN=10; // days drawn in the history list; more on request (drawing every day made the tab slow)
 function renderHist(){
  const byDay={};db.sets.forEach(s=>{(byDay[dayKey(s.t)]=byDay[dayKey(s.t)]||[]).push(s)});
  const days=Object.keys(byDay).sort().reverse();
@@ -1015,8 +1019,8 @@ function renderHist(){
  const vol=wk.reduce((a,s)=>a+(s.w||0)*s.r,0);
  const stat=(n,l)=>`<div style="flex:1;padding:12px 16px"><div class="num" style="font-size:24px;font-weight:600">${n}</div><div style="font-size:13px;color:var(--ink2)">${l}</div></div>`;
  $('#hist').innerHTML=big3HTML()+calHTML(byDay)+`<h2 class="sec">今週</h2><div class="group" style="display:flex">${stat(new Set(wk.map(s=>dayKey(s.t))).size+'日','トレーニング')}${stat(wk.length,'セット')}${stat(vol>=1000?(vol/1000).toFixed(1)+'t':Math.round(vol)+'kg','総挙上量')}</div>${muscleWeek(wk)}`+
- (days.length?days.map(k=>{const ss=byDay[k].sort((a,b)=>a.t-b.t);const ids=[...new Set(ss.map(s=>s.e))];const gs=[...new Set(ids.map(i=>exById(i).g))].filter(Boolean);
-  return `<h2 class="sec" id="d-${k}">${esc(fmtDay(k))}　<span style="color:var(--ink3)">${gs.map(g=>GROUPS[g]).join('・')}</span></h2><div class="group">${ids.map(id=>{const xs=ss.filter(s=>s.e===id);const top=xs.reduce((a,b)=>e1rm(b)>e1rm(a)?b:a);const key=k+'|'+id,op=histOpen.has(key);return `<div class="sw"><button class="swdel" data-delday="${esc(xs.map(x=>x.id).join(','))}" data-lab="${esc(exById(id).name+' '+fmtDay(k))}">${xs.length>1?'全て削除':'削除'}</button><div class="row hx${op?' on':''}" data-hx="${esc(key)}" role="button" aria-expanded="${op}"><span class="main"><span>${esc(exById(id).name)}</span><span class="sub num">${xs.map(setShort).map(esc).join('　')}</span></span><span class="val num">${xs.length}セット</span>${CHEV}</div></div>${op?xs.map((x,i)=>`<div class="sw hset"><button class="swdel" data-delx="${esc(x.id)}">削除</button><div class="row"><span class="setn num">${i+1}</span><span class="main num">${esc(setTxt(x))}${x.pr?'<b class="pr">自己ベスト</b>':''}</span></div></div>`).join(''):''}`}).join('')}</div>`}).join('')+'<p class="foot">種目をタップするとセットごとに並び、1セットずつ削除できます。種目ごと消すときは種目を左にスワイプします。</p>':'<div class="empty" style="margin-top:16px"><b>履歴はまだありません</b>記録したセットが日付ごとにここへ並びます。</div>');
+ (days.length?days.slice(0,histN).map(k=>{const ss=byDay[k].sort((a,b)=>a.t-b.t);const ids=[...new Set(ss.map(s=>s.e))];const gs=[...new Set(ids.map(i=>exById(i).g))].filter(Boolean);
+  return `<h2 class="sec" id="d-${k}">${esc(fmtDay(k))}　<span style="color:var(--ink3)">${gs.map(g=>GROUPS[g]).join('・')}</span></h2><div class="group">${ids.map(id=>{const xs=ss.filter(s=>s.e===id);const top=xs.reduce((a,b)=>e1rm(b)>e1rm(a)?b:a);const key=k+'|'+id,op=histOpen.has(key);return `<div class="sw"><button class="swdel" data-delday="${esc(xs.map(x=>x.id).join(','))}" data-lab="${esc(exById(id).name+' '+fmtDay(k))}">${xs.length>1?'全て削除':'削除'}</button><div class="row hx${op?' on':''}" data-hx="${esc(key)}" role="button" aria-expanded="${op}"><span class="main"><span>${esc(exById(id).name)}</span><span class="sub num">${xs.map(setShort).map(esc).join('　')}</span></span><span class="val num">${xs.length}セット</span>${CHEV}</div></div>${op?xs.map((x,i)=>`<div class="sw hset"><button class="swdel" data-delx="${esc(x.id)}">削除</button><div class="row"><span class="setn num">${i+1}</span><span class="main num">${esc(setTxt(x))}${x.pr?'<b class="pr">自己ベスト</b>':''}</span></div></div>`).join(''):''}`}).join('')+(days.length>histN?`<button class="morebtn" data-histmore>もっと前の記録を見る（残り ${days.length-histN}日）</button>`:'')}</div>`}).join('')+'<p class="foot">種目をタップするとセットごとに並び、1セットずつ削除できます。種目ごと消すときは種目を左にスワイプします。</p>':'<div class="empty" style="margin-top:16px"><b>履歴はまだありません</b>記録したセットが日付ごとにここへ並びます。</div>');
  tilt($('#b3card .b3'),$('#b3card'));
 }
 $('#hist').addEventListener('click',e=>{
@@ -1025,7 +1029,8 @@ $('#hist').addEventListener('click',e=>{
  if(e.target.closest('[data-pbcancel]')){b3edit=false;renderHist();return}
  if(e.target.closest('[data-pbsave]')){db.big3=db.big3||{};document.querySelectorAll('[data-pb]').forEach(i=>{const v=parseFloat(i.value.replace(',','.'));const id=i.dataset.pb;if(v>0&&v<1000){if(manW(id)!==v)db.big3[id]={w:+v.toFixed(2),at:Date.now()}}else delete db.big3[id]});save();b3edit=false;renderHist();checkCards();toast('自己ベストを保存しました');return}
  const mc=e.target.closest('[data-card]');if(mc){showCard(+mc.dataset.card,false);return}
- const cd=e.target.closest('[data-calday]');if(cd){const h=document.getElementById('d-'+cd.dataset.calday);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}return}
+ if(e.target.closest('[data-histmore]')){const y=$('#v-hist').scrollTop;histN+=20;renderHist();$('#v-hist').scrollTop=y;return}
+ const cd=e.target.closest('[data-calday]');if(cd){if(!document.getElementById('d-'+cd.dataset.calday)){const ks=[...new Set(db.sets.map(s=>dayKey(s.t)))].sort().reverse();histN=Math.max(histN,ks.indexOf(cd.dataset.calday)+3);renderHist()}const h=document.getElementById('d-'+cd.dataset.calday);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}return}
  const b=e.target.closest('[data-delday]');if(b){removeSets(b.dataset.delday.split(','),b.dataset.lab);return}
  const x=e.target.closest('[data-delx]');if(x){const st=db.sets.find(s=>s.id===x.dataset.delx);if(st)removeSets([st.id],setTxt(st));return}
  const r=e.target.closest('.sw');if(r&&r.classList.contains('open')){closeSwipes();return}closeSwipes();
@@ -1082,7 +1087,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
  if(v.classList.contains('on')){v.scrollTo({top:0,behavior:'smooth'});return}
  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));placeLens();
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x===v));
- renderAll();
+ if(DIRTY[t]||t==='today')renderView(t);restUI();
 }));
 $('#listlink').addEventListener('click',()=>openList(0));
 /* ---------- glass: lens drag, press light, refraction ---------- */
@@ -1158,7 +1163,8 @@ function setupRefract(){const ua=navigator.userAgent;if(!/Chrome\//.test(ua)||/E
  document.documentElement.classList.add('refract')}
 /* refraction now lives in glass.js */
 document.body.classList.toggle('rotated',!!db.settings.rotated);
-function renderAll(){renderToday();renderHist();renderSettings();restUI()}
+function renderView(id){DIRTY[id]=0;if(id==='hist')renderHist();else if(id==='set')renderSettings();else renderToday()}
+function renderAll(){const on=document.querySelector('.view.on');const id=on?on.id.slice(2):'today';DIRTY.today=DIRTY.hist=DIRTY.set=1;renderView(id);restUI.last=null;restUI()}
 if(!db.cards){db.cards=[];checkCards(true)}
 renderAll();theme();setSideUI();
 /* first-run tour: three short coach marks pointing at the real controls. Shown once, replayable from settings */
@@ -1254,7 +1260,6 @@ if (!lowMotion.matches) {
   const step = () => { cur += (tgt - cur) * .12; root.style.setProperty('--la', cur.toFixed(1) + 'deg'); raf = Math.abs(tgt - cur) > .2 ? requestAnimationFrame(step) : 0; };
   const aim = a => { tgt = a; if (!raf) raf = requestAnimationFrame(step); };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !document.querySelector('.lift')) aim(135 + (e.clientX / innerWidth - .5) * 50); }, {passive: true}); // touch: no whole-page restyle while dragging or scrolling
-  addEventListener('deviceorientation', e => { if (e.gamma != null) aim(135 + Math.max(-30, Math.min(30, e.gamma)) * 1.2); }, {passive: true});
 }
 
 /* 3) レンズの伸び・拡大は app.js のばねの処理が受け持つ */
