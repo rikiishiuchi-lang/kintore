@@ -433,6 +433,7 @@ button,.row,a,label{touch-action:manipulation}
 .pk .tick{opacity:0;transition:opacity .15s}.pk.on .tick{opacity:1}.pk.on .main{font-weight:600}
 .dayedit{margin-top:12px!important}.dayedit .cust{margin:0;border:0;padding:10px 16px}.dayedit .cust input{width:140px}
 .morebtn{display:block;width:100%;margin:12px 0 0;padding:14px 16px;border:0;border-radius:12px;background:var(--cell);color:var(--acc);font:inherit;font-size:15px;text-align:center;cursor:pointer}.morebtn:active{opacity:.6}
+.backbn{background:var(--accSoft);color:var(--ink)}.back #today-h{color:var(--acc)}.cal button.cd:not(.on){background:none;border:0;font-family:inherit;padding:0;cursor:pointer}.cal button.cd:active{background:var(--accSoft)}
 </style>
 </head>
 <body>
@@ -444,7 +445,7 @@ button,.row,a,label{touch-action:manipulation}
   <div class="status"></div>
   <main class="view on" id="v-today" aria-label="記録">
    <p class="cap" id="today-date"></p>
-   <div class="titlerow"><h1 class="large">今日</h1><div class="rest" id="rest-float"><span>休憩</span><span class="t num"></span><button data-skip>終了</button></div></div>
+   <div class="titlerow"><h1 class="large" id="today-h">今日</h1><div class="rest" id="rest-float"><span>休憩</span><span class="t num"></span><button data-skip>終了</button></div></div>
    <div id="sample-banner"></div>
    <div class="fig" id="fig">
     <div class="skel" aria-hidden="true"><svg viewBox="0 0 100 220"><circle cx="50" cy="16" r="12"/><path d="M32 34h36q12 0 13 12l6 52q1 8-5 8t-7-8l-4-34-1 50 4 92q0 8-7 8t-8-8l-6-72-6 72q-1 8-8 8t-7-8l4-92-1-50-4 34q-1 8-7 8t-5-8l6-52q1-12 13-12z"/></svg></div>
@@ -621,7 +622,10 @@ let EXM=null,EXK='';const exById=id=>{const k=db.custom.map(c=>c.id+c.name+c.g).
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const today=()=>dayKey(Date.now());
+const realToday=()=>dayKey(Date.now());
+/* 過去の日に入力: カレンダーで選んだ日を「今日」として扱う。保存はせず、開き直すと今日に戻る */
+let backDay=null;const today=()=>backDay||realToday();
+const stamp=()=>{if(!backDay)return Date.now();const [y,m,d]=backDay.split('-').map(Number),n=new Date();return new Date(y,m-1,d,n.getHours(),n.getMinutes(),n.getSeconds(),n.getMilliseconds()).getTime()};
 const WD='日月火水木金土';
 const fmtDay=k=>{const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d);return `${m}月${d}日(${WD[dt.getDay()]})`};
 const fmtW=w=>w?(+w).toFixed(2).replace(/\.?0+$/,''):'0';
@@ -701,8 +705,9 @@ function exRow(id,ts,edit){const ex=exById(id),l=lastSession(id),done=ts.length>
  const sw0=edit===0?`<div class="sw"><button class="swdel" data-rmx="${esc(id)}">外す</button>`:'',sw1=edit===0?'</div>':'';
  return `${sw0}<button class="row" data-ex="${esc(id)}"><span class="ckhit" data-quick="${esc(id)}" role="button" aria-label="${esc(ex.name)}を前回と同じで1セット記録"><span class="ck${done?' on':''}">${done?`<b class="num">${ts.length}</b>`:''}</span></span><span class="main"><span>${esc(ex.name)}</span><span class="sub num">${sub}</span></span>${CHEV}</button>${sw1}`}
 function renderToday(){
- const now=new Date();$('#today-date').textContent=`${now.getMonth()+1}月${now.getDate()}日 ${WD[now.getDay()]}曜日`;
- $('#sample-banner').innerHTML=db.sets.some(s=>s.s)?'<div class="banner"><span>サンプルの記録を表示中です。</span><button id="clear-sample">消す</button></div>':'';
+ const now=backDay?new Date(...backDay.split('-').map((v,i)=>i===1?v-1:+v)):new Date();$('#today-date').textContent=`${now.getMonth()+1}月${now.getDate()}日 ${WD[now.getDay()]}曜日`;
+ $('#today-h').textContent=backDay?(backDay===dayKey(Date.now()-864e5)?'昨日':'過去の日'):'今日';phone.classList.toggle('back',!!backDay);
+ $('#sample-banner').innerHTML=(backDay?`<div class="banner backbn"><span>${now.getMonth()+1}月${now.getDate()}日の記録として入力中です。</span><button id="back-today">今日に戻る</button></div>`:'')+(db.sets.some(s=>s.s)?'<div class="banner"><span>サンプルの記録を表示中です。</span><button id="clear-sample">消す</button></div>':'');
  const k=today();const todays=db.sets.filter(s=>dayKey(s.t)===k).sort((a,b)=>a.t-b.t);
  const doneIds=[...new Set(todays.map(s=>s.e))];
  const sp=curSplit();let html='';
@@ -710,7 +715,7 @@ function renderToday(){
   if(!dayPick||!sp.days.some(d=>d[0]===dayPick))dayPick=suggestDay();
   const plan=planOf(dayPick);const day=sp.days.find(d=>d[0]===dayPick);
   const gs=[...new Set(plan.map(id=>exById(id).g))].filter(Boolean).map(g=>GROUPS[g]).join('・');
-  html+=`<div class="sechead"><h2>今日のメニュー<span>${gs?' · '+esc(gs):''}</span></h2><button class="link" id="edit">${editing?'<b>完了</b>':'編集'}</button></div>`;
+  html+=`<div class="sechead"><h2>${backDay?"この日":"今日"}のメニュー<span>${gs?' · '+esc(gs):''}</span></h2><button class="link" id="edit">${editing?'<b>完了</b>':'編集'}</button></div>`;
   if(sp.days.length>1)html+=`<div class="dayseg"><div class="seg" id="dayseg"><i class="knob" style="width:calc(${100/sp.days.length}% - ${4/sp.days.length}px);transform:translateX(${sp.days.findIndex(d=>d[0]===dayPick)*100}%)"></i>${sp.days.map(d=>`<button data-day="${d[0]}" aria-pressed="${d[0]===dayPick}">${esc(d[1])}</button>`).join('')}</div></div>`;
   html+=`<div class="group" id="plan">${plan.map(id=>exRow(id,todays.filter(s=>s.e===id),editing?true:0)).join('')}<button class="row addrow2" id="addplan"><span class="plus">＋</span><span class="main">${plan.length?'種目を選ぶ':'このメニューの種目を選ぶ'}</span></button></div>`;
   if(editing&&db.settings.split==='custom')html+=`<div class="group dayedit"><label class="row cust"><span class="main">この日の名前</span><input id="dayname" maxlength="10" enterkeyhint="done" value="${esc(day[1])}" aria-label="この日の名前"></label><button class="row addrow2" id="addday"><span class="plus">＋</span><span class="main">日を追加</span></button>${sp.days.length>1?'<button class="row" id="delday" style="color:var(--red)">この日を削除</button>':''}</div>`;
@@ -738,6 +743,7 @@ document.addEventListener('click',e=>{
  const rx=e.target.closest('[data-rmx]');if(rx){delFrom(rx);return}
  if(e.target.closest('#addday')){const id='m'+uid();db.mydays.push([id,'メニュー'+(db.mydays.length+1),[]]);dayPick=id;save();renderToday();return}
  if(e.target.closest('#delday')){const i=db.mydays.findIndex(d=>d[0]===dayPick);if(i>=0&&db.mydays.length>1){db.mydays.splice(i,1);dayPick=null;save();renderToday()}return}
+ if(e.target.closest('#back-today')){backDay=null;dayPick=null;renderToday();return}
  if(e.target.closest('#clear-sample')){db.sets=db.sets.filter(s=>!s.s);save();renderAll()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='dayname'){const d=db.mydays.find(d=>d[0]===dayPick);const v=e.target.value.trim();if(d&&v){d[1]=v;save();renderToday()}}});
@@ -862,10 +868,10 @@ pLog.addEventListener('focusin',e=>{if(e.target.matches('.big input'))setTimeout
 function logSet(){
  document.activeElement&&document.activeElement.blur();
  const prevBest=Math.max(0,...db.sets.filter(s=>s.e===cur.ex.id).map(e1rm));
- const s={id:uid(),e:cur.ex.id,w:cur.w,r:cur.r,t:Date.now()};if(cur.day)s.d=cur.day;if(db.settings.rir&&cur.rir!=null)s.i=cur.rir;
+ const s={id:uid(),e:cur.ex.id,w:cur.w,r:cur.r,t:stamp()};if(cur.day)s.d=cur.day;if(db.settings.rir&&cur.rir!=null)s.i=cur.rir;
  if(prevBest>0&&e1rm(s)>prevBest)s.pr=1;
  const b3=B3.find(b=>b[0]===s.e),t0=b3?tierOf(maxW(s.e),b3[2]):-1;
- db.sets.push(s);save();haptic();cur.base=s.w;cur.hasPrev=1;if(!CARD)startRest();renderLogger();refreshHeat();
+ db.sets.push(s);save();haptic();cur.base=s.w;cur.hasPrev=1;if(!CARD&&!backDay)startRest();renderLogger();refreshHeat();
  if(b3){const t1=tierOf(maxW(s.e),b3[2]);if(t1>t0)toast(`${esc(b3[1])}が <b>${TIERS[t1]}</b> になりました`);checkCards()}
 }
 /* one-tap log from the menu circle, with undo */
@@ -887,8 +893,8 @@ function removeSets(ids,label){const gone=db.sets.filter(x=>ids.includes(x.id));
  toast(`${esc(label)} を削除`,()=>{db.sets.push(...gone);save();renderAll();if(phone.classList.contains('sheet-open')&&cur&&pLog.className==='page')renderLogger()})}
 function quickLog(id){
  const ex=exById(id),p=prefill(ex);const prevBest=Math.max(0,...db.sets.filter(s=>s.e===id).map(e1rm));
- const s={id:uid(),e:id,w:p.w,r:p.r,t:Date.now()};if(curSplit().days.length&&planOf(dayPick).includes(id))s.d=dayPick;if(prevBest>0&&e1rm(s)>prevBest)s.pr=1;
- db.sets.push(s);save();haptic();if(!isC(ex))startRest();renderToday();if(B3.some(b=>b[0]===id))checkCards();
+ const s={id:uid(),e:id,w:p.w,r:p.r,t:stamp()};if(curSplit().days.length&&planOf(dayPick).includes(id))s.d=dayPick;if(prevBest>0&&e1rm(s)>prevBest)s.pr=1;
+ db.sets.push(s);save();haptic();if(!isC(ex)&&!backDay)startRest();renderToday();if(B3.some(b=>b[0]===id))checkCards();
  toast(`${esc(ex.name)}　<b class="num">${esc(setShort(s))}</b> を記録`,()=>{db.sets=db.sets.filter(x=>x.id!==s.id);save();restEnd=0;restUI();renderToday()});
 }
 /* swipe left to delete (iOS list pattern): partial swipe reveals the button, a long swipe deletes */
@@ -1006,9 +1012,9 @@ function tilt(card,area){if(!card)return;area=area||card;
  area.addEventListener('pointermove',mv);area.addEventListener('pointerleave',lv);area.addEventListener('pointerup',lv);area.addEventListener('pointercancel',lv)}
 let calM=null;
 function calHTML(byDay){const now=new Date();const cur0=`${now.getFullYear()}-${pad(now.getMonth()+1)}`;const [y,m]=(calM||cur0).split('-').map(Number);
- const off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),tk=today();let cells='',cnt=0;
+ const off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),tk=realToday();let cells='',cnt=0;
  for(let i=0;i<off;i++)cells+='<span></span>';
- for(let d=1;d<=n;d++){const k=`${y}-${pad(m)}-${pad(d)}`;const on=!!byDay[k];if(on)cnt++;cells+=on?`<button class="cd on${k===tk?' now':''}" data-calday="${k}" aria-label="${m}月${d}日の記録へ">${d}</button>`:`<span class="cd${k===tk?' now':''}">${d}</span>`}
+ for(let d=1;d<=n;d++){const k=`${y}-${pad(m)}-${pad(d)}`;const on=!!byDay[k];if(on)cnt++;cells+=on?`<button class="cd on${k===tk?' now':''}" data-calday="${k}" aria-label="${m}月${d}日の記録">${d}</button>`:k<=tk?`<button class="cd${k===tk?' now':''}" data-calday="${k}" aria-label="${m}月${d}日に記録を入れる">${d}</button>`:`<span class="cd">${d}</span>`}
  return `<h2 class="sec">カレンダー</h2><div class="group cal"><div class="calh"><button class="calnav" data-cal="-1" aria-label="前の月"><svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1L1 7l6 6"/></svg></button><span class="calt">${y}年${m}月<small>${cnt}日</small></span><button class="calnav" data-cal="1" aria-label="次の月"${(calM||cur0)>=cur0?' disabled':''}><svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></div><div class="calw">${'月火水木金土日'.split('').map(w=>`<span>${w}</span>`).join('')}</div><div class="calg">${cells}</div></div>`}
 let histN=10; // days drawn in the history list; more on request (drawing every day made the tab slow)
 function renderHist(){
@@ -1030,6 +1036,10 @@ $('#hist').addEventListener('click',e=>{
  if(e.target.closest('[data-pbsave]')){db.big3=db.big3||{};document.querySelectorAll('[data-pb]').forEach(i=>{const v=parseFloat(i.value.replace(',','.'));const id=i.dataset.pb;if(v>0&&v<1000){if(manW(id)!==v)db.big3[id]={w:+v.toFixed(2),at:Date.now()}}else delete db.big3[id]});save();b3edit=false;renderHist();checkCards();toast('自己ベストを保存しました');return}
  const mc=e.target.closest('[data-card]');if(mc){showCard(+mc.dataset.card,false);return}
  if(e.target.closest('[data-histmore]')){const y=$('#v-hist').scrollTop;histN+=20;renderHist();$('#v-hist').scrollTop=y;return}
+const cd0=e.target.closest('[data-calday]');if(cd0&&!cd0.dataset.go){const k=cd0.dataset.calday,has=db.sets.some(s=>dayKey(s.t)===k),[,mm,dd]=k.split('-').map(Number);
+  const go=()=>{backDay=k===realToday()?null:k;dayPick=null;editing=false;document.querySelector('[data-tab="today"]').click();renderToday();$('#v-today').scrollTo(0,0)};
+  if(!has){go();return}
+  actionSheet(`${mm}月${dd}日`,[{label:'この日に記録を足す',fn:go},{label:'この日の記録を見る',fn:()=>{cd0.dataset.go=1;cd0.click();delete cd0.dataset.go}}]);return}
  const cd=e.target.closest('[data-calday]');if(cd){if(!document.getElementById('d-'+cd.dataset.calday)){const ks=[...new Set(db.sets.map(s=>dayKey(s.t)))].sort().reverse();histN=Math.max(histN,ks.indexOf(cd.dataset.calday)+3);renderHist()}const h=document.getElementById('d-'+cd.dataset.calday);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}return}
  const b=e.target.closest('[data-delday]');if(b){removeSets(b.dataset.delday.split(','),b.dataset.lab);return}
  const x=e.target.closest('[data-delx]');if(x){const st=db.sets.find(s=>s.id===x.dataset.delx);if(st)removeSets([st.id],setTxt(st));return}
