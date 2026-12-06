@@ -420,7 +420,8 @@ button,.row,a,label{touch-action:manipulation}
 .ruler::after{content:"";position:absolute;left:50%;top:0;width:3px;height:30px;margin-left:-1.5px;background:var(--acc);border-radius:2px;pointer-events:none}
 .rsc{overflow-x:auto;overflow-y:hidden;height:100%;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab;outline-offset:-3px;
  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
-.rsc::-webkit-scrollbar{display:none}.rsc.grabbing{cursor:grabbing}
+.rsc::-webkit-scrollbar{display:none}.rsc.grabbing{cursor:grabbing;scroll-snap-type:none}
+.rsc{scroll-snap-type:x mandatory}.sn{position:absolute;top:0;width:2px;height:2px;transform:translateX(-1px);scroll-snap-align:center;pointer-events:none}
 .rin{display:flex;height:100%;width:max-content}
 .rsp{flex:none;width:var(--half)}
 .rbody{position:relative;flex:none;height:100%;width:calc(var(--n)*var(--px)*1px + 1px);
@@ -817,13 +818,14 @@ let CARD=false,SWIM=false;const RU=new Proxy({},{get:(_,k)=>(SWIM?RUS:CARD?RUC:R
 const tickOf=k=>CARD?(k==='w'?(SWIM?25:.1):1):k==='w'?(db.settings.tick>0?db.settings.tick:.5):1;
 function rulerHTML(k){const c=RU[k],tick=tickOf(k),n=Math.round((c.max-c.min)/tick),mv=CARD?(k==='w'?(SWIM?100:1):10):k==='w'?Math.max(1,Math.ceil(5/tick-1e-9))*tick:5;
  const first=Math.ceil(c.min/mv-1e-9)*mv;let labs='';for(let v=first;v<=c.max+1e-9;v+=mv)labs+=`<span data-jump="${+v.toFixed(2)}" style="left:${((v-c.min)/tick*c.px).toFixed(1)}px">${fmtW(+v.toFixed(2))}</span>`;
- return `<div class="ruler" data-ru="${k}"><div class="rsc" tabindex="0" role="slider" aria-label="${k==='w'?'重量':'回数'}の数直線" aria-valuemin="${c.min}" aria-valuemax="${c.max}"><div class="rin"><i class="rsp"></i><div class="rbody" style="--n:${n};--px:${c.px};--mp:${(mv/tick*c.px).toFixed(1)};--mo:${((first-c.min)/tick*c.px).toFixed(1)}">${labs}</div><i class="rsp"></i></div></div></div>`}
+ return `<div class="ruler" data-ru="${k}"><div class="rsc" tabindex="0" role="slider" aria-label="${k==='w'?'重量':'回数'}の数直線" aria-valuemin="${c.min}" aria-valuemax="${c.max}"><div class="rin"><i class="rsp"></i><div class="rbody" style="--n:${n};--px:${c.px};--mp:${(mv/tick*c.px).toFixed(1)};--mo:${((first-c.min)/tick*c.px).toFixed(1)}">${labs}${Array.from({length:n+1},(_,i)=>`<b class="sn" style="left:${i*c.px}px"></b>`).join('')}</div><i class="rsp"></i></div></div></div>`}
 function setRuler(k,v){const el=pLog.querySelector(`[data-ru="${k}"] .rsc`);if(!el)return;const c=RU[k];el._user=false;el.scrollLeft=(Math.max(c.min,Math.min(c.max,v))-c.min)/tickOf(k)*c.px;el.setAttribute('aria-valuenow',v)}
 function initRulers(){pLog.querySelectorAll('.ruler').forEach(ru=>{const k=ru.dataset.ru,c=RU[k],tick=tickOf(k),sc=ru.querySelector('.rsc');
   ru.style.setProperty('--half',(sc.clientWidth/2)+'px');setRuler(k,cur[k]);
-  const settle=()=>{clearTimeout(sc._t);sc._t=setTimeout(()=>{if(sc._down||!sc._user)return;const to=Math.round(sc.scrollLeft/c.px)*c.px;if(Math.abs(sc.scrollLeft-to)>.5)sc.scrollTo({left:to,behavior:'smooth'})},130)};
+  const SNAP=CSS.supports('scroll-snap-type','x mandatory');
+  const settle=()=>{if(SNAP&&!sc.classList.contains('grabbing'))return;clearTimeout(sc._t);sc._t=setTimeout(()=>{if(sc._down||!sc._user)return;const to=Math.round(sc.scrollLeft/c.px)*c.px;if(Math.abs(sc.scrollLeft-to)>.5)sc.scrollTo({left:to,behavior:'smooth'})},130)};
   sc.addEventListener('scroll',()=>{if(!sc._user)return;const v=Math.max(c.min,Math.min(c.max,+(c.min+Math.round(sc.scrollLeft/c.px)*tick).toFixed(2)));
-   if(v!==cur[k]){cur[k]=v;const inp=$(k==='w'?'#in-w':'#in-r');inp.value=k==='w'?fmtW(v):v;sc.setAttribute('aria-valuenow',v);fit()}settle()},{passive:true});
+   if(v!==cur[k]){cur[k]=v;tickHaptic();const inp=$(k==='w'?'#in-w':'#in-r');inp.value=k==='w'?fmtW(v):v;sc.setAttribute('aria-valuenow',v);fit()}settle()},{passive:true});
   const user=()=>{sc._user=true;const a=document.activeElement;if(a&&a.matches&&a.matches('.big input'))a.blur()};
   sc.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(!j)return;const v=+j.dataset.jump;sc._user=false;cur[k]=v;const inp=$(k==='w'?'#in-w':'#in-r');inp.value=k==='w'?fmtW(v):v;sc.setAttribute('aria-valuenow',v);
    sc.scrollTo({left:(v-c.min)/tick*c.px,behavior:'smooth'});fit();haptic()});
@@ -878,8 +880,10 @@ function logSet(){
 let toastT;
 function toast(html,undo){const t=$('#toast');t.innerHTML=`<span>${html}</span>${undo?'<button id="undo">取り消す</button>':''}`;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3000);if(undo)$('#undo').onclick=()=>{t.classList.remove('on');undo()}}
 /* 振動: Android は vibrate、iPhone (iOS 18〜) は switch の切り替えで出る軽い触覚を借りる */
-const haptic=(()=>{let lb=null;return ()=>{try{if(navigator.vibrate&&navigator.vibrate(15))return}catch(_){}
- try{if(!lb){lb=document.createElement('label');lb.setAttribute('aria-hidden','true');lb.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;lb.appendChild(i);document.body.appendChild(lb)}lb.click()}catch(_){}}})();
+const haptic=(()=>{let lb=null;const f=()=>{try{if(navigator.vibrate&&navigator.vibrate(15))return}catch(_){}f.ios()};f.ios=()=>{
+ try{if(!lb){lb=document.createElement('label');lb.setAttribute('aria-hidden','true');lb.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;lb.appendChild(i);document.body.appendChild(lb)}lb.click()}catch(_){}};return f})();
+/* 数直線の目盛りを越えるたびの軽い振動 (速く回すときは間引く) */
+let tickT=0;const tickHaptic=()=>{const n=performance.now();if(n-tickT<45)return;tickT=n;try{if(navigator.vibrate&&navigator.vibrate(4))return}catch(_){}haptic.ios&&haptic.ios()};
 /* 丸の長押し: 今日の最後の1セットを消す */
 let lpT=0,lpDone=false,lpXY=null;
 const lpStop=()=>{if(!lpT)return;clearTimeout(lpT);lpT=0;document.querySelectorAll('.ck.hold').forEach(x=>x.classList.remove('hold'))};
